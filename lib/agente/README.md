@@ -159,6 +159,23 @@ select created_at, resultado, traza->>'intent' as intencion, traza->'handoff' as
  order by created_at desc limit 20;
 ```
 
+## Frases reales de los clientes (2026-11)
+
+La capa que decide **sin modelo** se probó con mensajes escritos como los escribe la gente; todo lo
+que falló quedó con prueba permanente en `agente-lenguaje-real.test.ts`:
+
+- **Datos del pedido**: «luego te escribo», «ya transferí» o «me encanta» nunca son un nombre ni una
+  ciudad; «Valentina 😊», «claro, Laura Gómez» o «para cali» sí se entienden.
+- **Salir o dejarlo para después**: «ya no», «no voy a comprar» cancelan el registro; «más tarde te
+  escribo» espera sin tocar nada, igual que «déjalo así» (ambiguo: también significa «como está»).
+- **Pedir una persona**: «me puede atender una persona», «llámenme», «me comunicas con la dueña».
+- **Referencias a medias**: «DL769», «dl 000769», «ref 769» valen **solo si existen** en el catálogo
+  del negocio (`lib/catalogo/referencias-sueltas.ts`); nunca se inventa una.
+- **La primera pregunta no se pierde** (`primera-pregunta.ts`): si antes de elegir detal o por mayor
+  el cliente ya preguntó algo concreto (producto, referencia, envíos, pagos, ubicación,
+  materiales…), al elegir detal **se le contesta eso** en lugar del menú. Vigencia de 12 horas; un
+  saludo, «info» o «precio» solos siguen mostrando el menú. Traza: `start = first_question`.
+
 ## Etapa de la conversación y confirmación (Bloque 12)
 
 La etapa la **deriva el backend** en cada turno del estado real (`lib/agente/etapa.ts`); no se

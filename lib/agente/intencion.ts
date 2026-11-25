@@ -59,19 +59,27 @@ const norm = (text: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-const PERSONA = "(asesor|asesora|asesoras|asesores|humano|humana|persona|alguien|vendedor|vendedora|agente humano)";
-// "quiero hablar con una asesora", "pásame con un asesor", "me comunicas con alguien", "¿me atiende una persona?".
+const PERSONA = "(asesor|asesora|asesoras|asesores|humano|humana|persona|alguien|vendedor|vendedora|agente humano|dueno|duena|encargado|encargada|administrador|administradora)";
+// "quiero hablar con una asesora", "pásame con un asesor", "me comunicas con alguien", "¿me puede atender una persona?".
 const VERBO_CONTACTO = new RegExp(
-  `\\b(hablar|hablo|comunica|comunicas|comunicame|comunicarme|pasame|pasarme|pasas|contactar|contactarme|atienda|atiende)\\b(?: \\S+){0,3} (con |a )?((un|una|el|la|alguna|algun) )?${PERSONA}\\b`,
+  `\\b(hablar|hablo|comunica|comunicas|comunicame|comunicarme|comunicar|pasame|pasarme|pasas|contactar|contactarme|atienda|atiende|atender|atiendan|atenderme)\\b(?: \\S+){0,3} (con |a )?((un|una|el|la|alguna|algun) )?${PERSONA}\\b`,
 );
 // "necesito una asesora", "quiero un asesor" (pero no "quiero verlo puesto en una persona").
 const QUIERO_PERSONA = new RegExp(`\\b(quiero|necesito|prefiero) (un|una) ${PERSONA}\\b`);
 const SOLO_PERSONA = new RegExp(`^(una |un )?${PERSONA}( por favor| porfa| porfavor)?$`);
+// "hay alguien que me atienda?", "necesito alguien que me ayude" (solo al empezar: "un regalo para alguien que me ayuda" no es pedir una persona).
+const ALGUIEN_QUE = /^(hola |buenas |buenos dias |buenas tardes )?(hay |habra |necesito |quiero )?(alguien|una persona|un asesor|una asesora|un humano) (que )?(me )?(pueda )?(atienda|atender|ayude|ayudar|colabore|colaborar|responda|conteste|llame)\b/;
+// "me puede ayudar alguien", "necesito ayuda de una persona", "que me atienda alguien por favor".
+const AYUDA_DE_PERSONA = new RegExp(`\\b(ayudar|ayude|ayuda|ayudeme|colaborar|colabore) (de )?(un |una )?(alguien|persona|asesor|asesora|humano)\\b`);
+const QUE_ME_ATIENDAN = /^(quiero |necesito )?que me atiendan?( por favor| porfa)?$/;
+// Quien pide que lo LLAMEN necesita una persona (el asistente no llama). Ni "me llaman Pipe" (un apodo) ni "me pueden marcar el dije" (en joyería, marcar es grabar) cuentan.
+const PIDE_LLAMADA = /\b(me (pueden|puede|podrian|podria) llamar|pueden llamarme|puede llamarme|llamenme|llamame|quiero (una )?llamada|una llamada por favor)\b/;
+const ATENCION = /^(quiero |necesito |hablar con )?(atencion al cliente|servicio al cliente)( por favor| porfa)?$/;
 // Preguntas sobre la asesora, no pedidos de hablar con ella: "¿la asesora me envía fotos?".
 const NO_ES_PEDIDO = /\b(no quiero|no necesito|sin)\b/;
 
 export function asksForHuman(text: string): boolean {
   const t = norm(text).slice(0, 300);
   if (!t || NO_ES_PEDIDO.test(t)) return false;
-  return SOLO_PERSONA.test(t) || VERBO_CONTACTO.test(t) || QUIERO_PERSONA.test(t);
+  return [SOLO_PERSONA, VERBO_CONTACTO, QUIERO_PERSONA, ALGUIEN_QUE, AYUDA_DE_PERSONA, QUE_ME_ATIENDAN, PIDE_LLAMADA, ATENCION].some((re) => re.test(t));
 }

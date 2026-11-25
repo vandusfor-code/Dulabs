@@ -30,7 +30,9 @@ import {
   DUDA,
   ENTREGA,
   ESPERA,
+  FRASES_NO_DATO,
   INICIO_DE_PREGUNTA,
+  LUGARES_QUE_NO_SON_CIUDAD,
   MARCADORES_CORRECCION,
   MARCAS_DIRECCION,
   MAYOR_INICIAL,
@@ -40,19 +42,25 @@ import {
   NUMEROS_EN_LETRAS,
   PAGO,
   PALABRAS_PRODUCTO,
+  PARA_ALGUIEN,
   PIDE_CATALOGO,
   PREFIJOS_DIRECCION,
   PREFIJOS_NOMBRE,
   QUITAR,
+  QUITAR_SOLO,
   RESTAR_UNO,
   SALIDA_CANCELAR,
   SALIDA_MODIFICAR,
   SALUDOS,
   SUMAR_UNO,
+  TEMAS_DE_CONSULTA,
   UBICACION_VAGA,
   UNIDADES,
   VERBOS_PRODUCTO,
+  VOCATIVOS_NO_DATO,
+  VOCATIVOS_SALUDO,
 } from "@/lib/agente/lenguaje/lexico";
+import { leerDepartamento } from "@/lib/agente/lenguaje/departamentos";
 import { contieneFrase, normalizar, plano } from "@/lib/agente/lenguaje/normalizar";
 import { VOCABULARIO_NEUTRAL, pagosPara, type CheckoutOpciones, type PerfilNegocio, type Vocabulario } from "@/lib/agente/perfil-negocio";
 import type { DeliveryType, PaymentMethod } from "@/lib/catalogo/pedidos/contrato";
@@ -86,11 +94,13 @@ export const esSaludo = (text: string) => una(sinCortesia(normalizar(text)), SAL
  * estás?"). Cualquier otra palabra ("hola, ¿tienen dijes?") => false.
  */
 const SALUDOS_LARGO_PRIMERO = [...SALUDOS, "como estas", "como esta", "como vas", "que mas", "hola hola"].sort((a, b) => b.length - a.length);
+/** Tratos que solo cuentan DESPUÉS de un saludo ("hola linda", "buenas amiga ¿cómo están?"): solos no son un saludo. */
+const VOCATIVOS_LARGO_PRIMERO = [...VOCATIVOS_SALUDO].sort((a, b) => b.length - a.length);
 export const esSoloSaludo = (text: string) => {
   let t = sinCortesia(normalizar(text));
   let saludos = 0;
   for (let paso = 0; paso < 6 && t !== ""; paso++) {
-    const s = SALUDOS_LARGO_PRIMERO.find((x) => t === x || t.startsWith(`${x} `));
+    const s = SALUDOS_LARGO_PRIMERO.find((x) => t === x || t.startsWith(`${x} `)) ?? (saludos > 0 ? VOCATIVOS_LARGO_PRIMERO.find((x) => t === x || t.startsWith(`${x} `)) : undefined);
     if (!s) break;
     t = t.slice(s.length).trim();
     saludos++;
@@ -267,13 +277,13 @@ export function numerosDelCliente(text: string): Set<number> {
   return out;
 }
 
-/** "quita ese", "borra el primero", "no quiero ese", "elimina el dorado": quitar un producto (cuál: lo resuelve la selección). */
+/** "quita ese", "borra el primero", "no quiero ese", "elimina el dorado", "quítalo": quitar un producto (cuál: lo resuelve la selección). */
 export function pideQuitar(text: string): boolean {
   if (esPregunta(text)) return false;
   const t = sinCortesia(normalizar(text));
   if (!t || t.split(" ").length > 8 || leerCantidad(text)) return false;
-  // Siempre con un objetivo ("quita ese", "borra el primero"): "no quiero" solo no dice qué.
-  return QUITAR.some((q) => t.startsWith(`${q} `));
+  // Siempre con un objetivo ("quita ese", "borra el primero", "quítalo"): "no quiero" solo no dice qué.
+  return una(t, QUITAR_SOLO) || QUITAR.some((q) => t.startsWith(`${q} `));
 }
 
 /**
@@ -289,6 +299,17 @@ export function pideProducto(text: string, vocabulario: Vocabulario = VOCABULARI
   return VERBOS_PRODUCTO.some((v) => t === v || t.startsWith(`${v} `) || contieneFrase(t, v)) && (alguna(t, PALABRAS_PRODUCTO) || alguna(t, vocabulario.palabras_producto));
 }
 
+/**
+ * ¿Este mensaje trae algo CONCRETO que contestar? Una referencia, un producto del negocio (su vocabulario) o un tema (envíos, pagos, ubicación, horarios,
+ * materiales, regalo, catálogo). Un saludo, la cortesía, «info» o «precio» solos no. Lo usa la memoria de la primera pregunta (antes de elegir detal o mayor).
+ */
+export function traeConsulta(text: string, vocabulario: Vocabulario, hayReferencias: boolean): boolean {
+  if (hayReferencias) return true;
+  if (esSoloSaludo(text) || esRelleno(text)) return false;
+  const t = normalizar(text);
+  return alguna(t, vocabulario.palabras_producto) || alguna(t, TEMAS_DE_CONSULTA);
+}
+
 /** Pide el catálogo o un enlace ("pásame el catálogo", "mándame el link", "catologo"). */
 export function pideCatalogo(text: string): boolean {
   const t = normalizar(text);
@@ -298,6 +319,31 @@ export function pideCatalogo(text: string): boolean {
 // ---------------------------------------------------------------------------
 // Nombre, dirección y ciudad (se guardan TAL COMO los escribió el cliente)
 // ---------------------------------------------------------------------------
+
+/** Emojis y sus modificadores: un nombre o una ciudad con «😊» siguen siendo el dato. */
+const EMOJIS = /[\p{Extended_Pictographic}\p{Emoji_Modifier}\u{FE0F}\u{200D}\u{20E3}]/gu;
+/** Cortesía al final del dato ("Ana Ruiz porfa", "Tumaco, gracias"). */
+const CORTESIA_FINAL = /(?:[\s,;.!]+(?:por favor|porfavor|porfa|porfis|plis|pls|please|muchas gracias|mil gracias|gracias))+[\s,;.!]*$/iu;
+/** Muletilla delante del dato ("claro, Laura", "sí Laura Gómez"): solo si después queda algo. «bueno» y «pues» solo con coma (son apellidos o parte de una frase). */
+const MULETILLA_INICIAL = /^(?:(?:s[ií]|claro(?:\s+que\s+s[ií])?|ok|vale|listo|dale)(?:[\s,.:;!-]+)|(?:bueno|pues)\s*,\s*)+(?=\p{L})/iu;
+
+/** El dato sin lo que no hace parte de él: emojis, cortesía al final y la muletilla del principio. */
+export function limpiarDato(text: string): string {
+  return text
+    .replace(EMOJIS, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(CORTESIA_FINAL, "")
+    .replace(MULETILLA_INICIAL, "")
+    .replace(/[.!,;]+$/g, "")
+    .trim();
+}
+
+/** Un trato solo ("amiga", "hermosa") o una frase que habla de la pieza ("es de acero"): nunca un nombre ni una ciudad. */
+function esTratoOFrase(original: string, raw: string): boolean {
+  const n = normalizar(raw);
+  return VOCATIVOS_NO_DATO.has(n) || FRASES_NO_DATO.some((f) => contieneFrase(normalizar(original), f));
+}
 
 /** Quita un prefijo (comparando en forma plana) y devuelve el resto del texto ORIGINAL. */
 function quitarPrefijo(raw: string, prefijos: readonly string[]): string {
@@ -314,15 +360,18 @@ function quitarPrefijo(raw: string, prefijos: readonly string[]): string {
  * un número o una respuesta corta ("ok", "sí").
  */
 export function leerNombre(text: string, vocabulario: Vocabulario = VOCABULARIO_NEUTRAL): string | null {
-  let raw = text.trim().replace(/\s+/g, " ").replace(/[.!,;]+$/g, "").trim();
-  if (!raw || raw.length > 80 || /[?¿\d@#/]/.test(raw)) return null;
-  if (esRelleno(raw)) return null;
+  const original = text.trim().replace(/\s+/g, " ").replace(/[.!,;]+$/g, "").trim();
+  if (!original || original.length > 120 || /[?¿\d@#/]/.test(original)) return null;
+  if (esRelleno(original)) return null;
+  let raw = limpiarDato(original);
+  if (!raw || raw.length > 80 || esRelleno(raw)) return null;
   raw = quitarPrefijo(raw, PREFIJOS_NOMBRE).trim();
   if (raw.length < 2 || raw.length > 60) return null;
   if (!/^\p{L}[\p{L} .'’-]*$/u.test(raw)) return null;
   const ws = raw.split(" ").filter(Boolean);
-  if (ws.length > 5 || !ws.some((w) => w.replace(/[.'’-]/g, "").length >= 2)) return null;
-  if (!sinIntencionDeNombre(raw, vocabulario)) return null;
+  // Hasta 7 palabras: los nombres completos colombianos son largos ("Pedro Pablo Dueñas Núñez de la Cruz").
+  if (ws.length > 7 || !ws.some((w) => w.replace(/[.'’-]/g, "").length >= 2)) return null;
+  if (!sinIntencionDeNombre(raw, vocabulario) || esTratoOFrase(original, raw)) return null;
   if (esRelleno(raw)) return null;
   return raw;
 }
@@ -418,16 +467,37 @@ export function ciudadEnDireccion(valor: string): { direccion: string; ciudad: s
   return { direccion, ciudad: m.ciudad };
 }
 
-/** Ciudad: "Montería", "Santa Marta", "Bogotá D.C.". Nunca una pregunta, un número, una intención ni un relleno. */
+/**
+ * El nombre propio de una ciudad conocida, escrita como sea ("santa marta" → "Santa Marta", "pasto nariño" → "Pasto"). null = no es una de las conocidas (se guarda como
+ * la escribió el cliente: nunca se corrige adivinando).
+ */
+export function ciudadCanonica(texto: string): string | null {
+  const t = plano(texto).replace(/ d c$/, " dc");
+  if (Object.hasOwn(CIUDADES, t)) return CIUDADES[t];
+  for (const cierre of [...CIERRE_DIRECCION].sort((a, b) => b.length - a.length)) {
+    if (!t.endsWith(` ${cierre}`)) continue;
+    const base = t.slice(0, -(cierre.length + 1));
+    if (Object.hasOwn(CIUDADES, base)) return CIUDADES[base];
+  }
+  return null;
+}
+
+/** Ciudad: "Montería", "Santa Marta", "Bogotá D.C.", "Pasto, Nariño". Nunca una pregunta, un número, una intención ni un relleno. */
 export function leerCiudad(text: string, perfil: PerfilNegocio): string | null {
-  let raw = text.trim().replace(/\s+/g, " ").replace(/[!,;]+$/g, "").trim();
-  if (!raw || raw.length > 80 || esPregunta(raw) || /\d/.test(raw) || esRelleno(raw) || anunciaDireccion(raw)) return null;
-  raw = quitarPrefijo(raw, ["vivo en", "estoy en", "soy de", "somos de", "queda en", "la ciudad es", "mi ciudad es", "ciudad", "en la ciudad de", "en", "es en", "es", "de"]).trim();
+  const original = text.trim().replace(/\s+/g, " ").replace(/[!,;]+$/g, "").trim();
+  if (!original || original.length > 80 || esPregunta(original) || /\d/.test(original) || esRelleno(original) || anunciaDireccion(original)) return null;
+  let raw = limpiarDato(original);
+  if (!raw || esRelleno(raw)) return null;
+  // "Pasto, Nariño" / "Pasto - Nariño": la ciudad y su departamento (o el país) en el mismo mensaje.
+  const partes = raw.split(/\s*(?:,|\s-\s|\/)\s*/).filter(Boolean);
+  if (partes.length === 2 && (leerDepartamento(partes[1]) !== null || plano(partes[1]) === "colombia")) raw = partes[0];
+  raw = quitarPrefijo(raw, ["vivo en", "estoy en", "soy de", "somos de", "queda en", "la ciudad es", "mi ciudad es", "ciudad", "en la ciudad de", "la ciudad de", "ciudad de", "en el municipio de", "el municipio de", "municipio de", "es para", "para", "seria", "en", "es en", "es", "de"]).trim();
   if (raw.length < 2 || !/^\p{L}[\p{L} .'’-]*$/u.test(raw) || raw.split(" ").length > 5) return null;
+  if (esRelleno(raw) || esTratoOFrase(original, raw) || LUGARES_QUE_NO_SON_CIUDAD.has(normalizar(raw).replace(/^(el|la|mi) /, ""))) return null;
   const ws = normalizar(raw).split(" ");
   if (ws.some((w) => noEsNombre(w, perfil.vocabulario) && !["de", "la", "el", "los", "las"].includes(w))) return null;
   if (leerEntrega(raw) || leerPago(raw, null, perfil.opciones)) return null;
-  return raw;
+  return ciudadCanonica(raw) ?? raw;
 }
 
 // ---------------------------------------------------------------------------
@@ -473,9 +543,14 @@ export function pideElPedido(text: string): boolean {
  * restrictivo): "soy particular", "es para mí". Mayorista SOLO con la palabra ("mayor", "mayorista",
  * "por mallor"). "Tengo una tienda", "soy empresa", "vendo joyas" => null: se vuelve a preguntar.
  */
+/** "es para mi mamá", "un regalo para mi novio", "para mi esposa": compra para una persona (detal). Con palabras de negocio no clasifica. */
+const REGALO_PARA_ALGUIEN = new RegExp(`^(es |seria )?((un )?regalo |para regalar(le)? )?(para |a )(mi |un |una )?(${PARA_ALGUIEN.join("|")})( |$)`);
+const DE_NEGOCIO = /\b(negocio|tienda|local|vender|vendo|revender|revendo|emprender|emprendimiento|mayor|mayorista)\b/;
+
 export function modalidadInicial(text: string): "retail" | "wholesale" | null {
   const t = sinMuletilla(sinCortesia(normalizar(text)));
   if (una(t, MAYOR_INICIAL)) return "wholesale";
   if (una(t, DETAL_INICIAL)) return "retail";
+  if (t.split(" ").length <= 10 && REGALO_PARA_ALGUIEN.test(t) && !DE_NEGOCIO.test(t)) return "retail";
   return null;
 }

@@ -167,6 +167,15 @@ export const conversationStateSchema = z
      * reemplazan por "[documento de identidad]" (el documento nunca entra a un prompt). Opcional sin default.
      */
     documentoWamids: z.array(z.string().min(1).max(200)).max(20).optional(),
+    // --- La primera pregunta (antes de elegir detal o por mayor) ---
+    /**
+     * Lo concreto que el cliente escribió ANTES de elegir su modalidad: al elegir detal se contesta eso, sin hacerle repetirlo (ver primera-pregunta.ts). Opcional sin default:
+     * solo existe entre la pregunta fija y la elección, así un rollback del código a lo sumo reinicia una conversación que apenas empezaba.
+     */
+    preguntaPendiente: z
+      .object({ text: z.string().min(1).max(500), wamids: z.array(z.string().min(1).max(200)).min(1).max(MAX_RECENT_WAMIDS), at: z.iso.datetime() })
+      .strict()
+      .optional(),
   })
   .strict();
 

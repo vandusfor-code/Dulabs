@@ -18,6 +18,7 @@
 import { randomUUID } from "node:crypto";
 import { formatCop } from "@/lib/business-agent-quote";
 import { createResolucionCatalogo, extractReferences } from "@/lib/catalogo/resolucion";
+import { referenciasEscritas } from "@/lib/catalogo/referencias-sueltas";
 import { publicView, type OrderChannel, type OrderPublicView } from "@/lib/catalogo/pedidos/contrato";
 import { OrderError, conversationKey, nextStepOf, requestFingerprint } from "@/lib/catalogo/pedidos/motor";
 import { contactRef } from "@/lib/catalogo/pedidos/log";
@@ -79,6 +80,7 @@ import { cierreConAceptacion, esVocabularioNeutral, politicaDeAceptacion } from 
 import { formatoWhatsApp } from "@/lib/agente/formato-whatsapp";
 import { esAfirmacion, esSoloSaludo, leerCantidad, modalidadInicial, numerosDelCliente, pideQuitar } from "@/lib/agente/lenguaje/interpretar";
 import { addOrderStateEvidence, type OrderTracking } from "@/lib/agente/anclaje";
+import { anotarPregunta, olvidarPregunta, preguntaVigente } from "@/lib/agente/primera-pregunta";
 
 /**
  * Resultado de un envío: true/false o, con detalle, el wamid que asignó Meta (necesario para
@@ -301,8 +303,8 @@ export interface AgentTurnTrace {
    * change_requested (pidió el otro canal: asesora), order_mismatch (pedido abierto de otro canal: asesora).
    */
   classification: { action: "asked" | "classified" | "known" | "change_requested" | "order_mismatch"; channel: OrderChannel | null; origin: CustomerChannelOrigin | null } | null;
-  /** Bloque 26 — acción de inicio que resolvió el backend sin modelo (menú, búsqueda guiada o catálogo). */
-  start: "intent_menu" | "wholesale_welcome" | "known_greeting" | "search_prompt" | "catalog_link" | null;
+  /** Bloque 26 — acción de inicio que resolvió el backend sin modelo (menú, búsqueda guiada o catálogo). `first_question`: al elegir detal se contesta lo que ya había preguntado (con el modelo). */
+  start: "intent_menu" | "wholesale_welcome" | "known_greeting" | "search_prompt" | "catalog_link" | "first_question" | null;
   /** Bloque 27 — checkout conversacional: paso en que quedó y qué decidió el backend (sin datos del cliente). */
   checkout?: { step: CheckoutStep | null; action: CheckoutAction } | null;
   /** Fase 3B.6 — lo que decidió el motor de envíos en el turno (sin la ciudad ni datos del cliente): estado, tipo de tiempo, código y si pasó a una persona. */
@@ -804,7 +806,8 @@ export async function runAgentTurn(depsEntrada: AgentRuntimeDeps, input: AgentTu
     recentWamids: [...loaded.state.recentWamids.filter((w) => !wamids.includes(w)), ...wamids.map((w) => w.slice(0, 200))].slice(-MAX_RECENT_WAMIDS),
   };
   trace.turn = state.turn;
-  const typedRefs = extractReferences(input.text);
+  // Exactas ("DL-000769") y las escritas a medias ("dl 769", "ref 000769") que existen en el catálogo de este negocio.
+  let typedRefs = await referenciasEscritas(deps.tools.catalog, input.tenantId, input.text, [...state.lastShown, ...state.known].map((k) => k.reference));
   state = rememberReferences(state, typedRefs, "customer");
 
   // Foto citada: SOLO si el registro dice que es de ESTA conversación; el producto se vuelve a consultar ahora.
@@ -821,17 +824,22 @@ export async function runAgentTurn(depsEntrada: AgentRuntimeDeps, input: AgentTu
   trace.reply_to = replyTo?.kind ?? null;
 
   // Selección determinista del mensaje (foto citada, referencia, posición o nombre inequívoco).
-  const selection = resolveSelection(input.text, state.lastShown, {
-    replyReference: replyTo?.kind === "product_image" ? replyTo.reference : null,
-    typedReferences: typedRefs,
-    previous: [...state.selection.map((x) => x.reference), ...state.cart.map((c) => c.reference)],
-    // Bloque 28 (solo con el checkout conversacional): capa de lenguaje y "el de la foto" con UNA sola foto enviada.
-    ...(deps.config.checkoutEnabled ? { lenguaje: true, photoReferences: state.imagesSent.filter((x) => x.turn >= state.turn - 6).map((x) => x.reference) } : {}),
-  });
+  const seleccionar = (texto: string, referencias: readonly string[]) =>
+    resolveSelection(texto, state.lastShown, {
+      replyReference: replyTo?.kind === "product_image" ? replyTo.reference : null,
+      typedReferences: referencias,
+      previous: [...state.selection.map((x) => x.reference), ...state.cart.map((c) => c.reference)],
+      // Bloque 28 (solo con el checkout conversacional): capa de lenguaje y "el de la foto" con UNA sola foto enviada.
+      ...(deps.config.checkoutEnabled ? { lenguaje: true, photoReferences: state.imagesSent.filter((x) => x.turn >= state.turn - 6).map((x) => x.reference) } : {}),
+    });
+  let selection = seleccionar(input.text, typedRefs);
   const designated = new Set([...selection.selected.map((x) => x.reference), ...state.selection.filter((x) => x.turn === state.turn - 1).map((x) => x.reference)]);
-  state = { ...state, selection: selection.selected.slice(0, 10).map((x) => ({ ...x, turn: state.turn })) };
-  trace.selection = selection.selected.map((x) => ({ reference: x.reference, via: x.via }));
-  trace.clarification_needed = selection.needsClarification || replyTo?.kind === "forwarded" || replyTo?.kind === "unknown_message";
+  const registrarSeleccion = () => {
+    state = { ...state, selection: selection.selected.slice(0, 10).map((x) => ({ ...x, turn: state.turn })) };
+    trace.selection = selection.selected.map((x) => ({ reference: x.reference, via: x.via }));
+    trace.clarification_needed = selection.needsClarification || replyTo?.kind === "forwarded" || replyTo?.kind === "unknown_message";
+  };
+  registrarSeleccion();
 
   // 2) Hechos confiables del turno (pedido activo desde el motor).
   let activeOrder: (OrderPublicView & { next_step: string; tracking?: OrderTracking }) | null = null;
@@ -858,6 +866,8 @@ export async function runAgentTurn(depsEntrada: AgentRuntimeDeps, input: AgentTu
   }
   // Bloque 25: canal POR CONTACTO (detal / por mayor), decidido y guardado por el backend, nunca por el modelo.
   let classified: { channel: OrderChannel; source: "customer_classification" } | null = null;
+  /** Los mensajes de la primera pregunta cuando se contesta en este turno: no van otra vez en el historial. */
+  let wamidsPreguntados: readonly string[] = [];
   if (deps.config.classifyCustomers) {
     const sendFixed = async (text: string) => {
       const r = sendResult(await deps.sender.sendText(text).catch(() => false));
@@ -878,7 +888,7 @@ export async function runAgentTurn(depsEntrada: AgentRuntimeDeps, input: AgentTu
     };
     // Qué botón tocó (por id o por su texto exacto): lo decide el backend, nunca el modelo.
     const vocabulario = deps.config.vocabulary;
-    const startAction = resolveStartAction(input.text, input.buttonId, vocabulario);
+    let startAction = resolveStartAction(input.text, input.buttonId, vocabulario);
     const buttonChoice: OrderChannel | null = startAction === "classify_retail" ? "retail" : startAction === "classify_wholesale" ? "wholesale" : null;
     let current: CustomerChannel | null = null;
     try {
@@ -917,9 +927,14 @@ export async function runAgentTurn(depsEntrada: AgentRuntimeDeps, input: AgentTu
       // no recibe palabras de otro rubro: va solo la pregunta.
       const welcome = loaded.state.turn === 0 ? (deps.config.business.saludo ?? (esVocabularioNeutral(deps.config.vocabulary) ? null : DEFAULT_WELCOME)) : null;
       const text = await sendMenu(channelQuestionBody(welcome), CHANNEL_QUESTION.buttons, welcome ? `${welcome}\n\n${CHANNEL_QUESTION.textFallback}` : CHANNEL_QUESTION.textFallback);
+      // Lo concreto que ya preguntó se recuerda: al elegir detal se le contesta (no tiene que repetirlo).
+      state = anotarPregunta(state, { text: input.text, wamids, hayReferencias: typedRefs.length > 0, vocabulario, ahoraMs: now() });
       trace.state_saved = await deps.state.save(key, state, loaded.version).catch(() => false);
       return finish("replied", text);
     }
+    // Ya clasificado: la pregunta guardada se contesta en este turno (si acaba de elegir detal) o ya no sirve.
+    const pendiente = preguntaVigente(state, now());
+    state = olvidarPregunta(state);
     // Pedido abierto de OTRO canal (p. ej. solicitud de la tienda mayorista de un cliente al detal): asesora.
     // Va primero: el mensaje de esa solicitud nombra su canal y no es un pedido de cambio.
     if (activeOrder && ["draft", "validated", "pending_confirmation"].includes(activeOrder.status) && activeOrder.channel !== current.channel) {
@@ -953,12 +968,25 @@ export async function runAgentTurn(depsEntrada: AgentRuntimeDeps, input: AgentTu
     const inicio = deps.config.business.inicio;
     const menu = intentMenu(vocabulario);
     if (trace.classification?.action === "classified" && current.channel === "retail" && buttonChoice === "retail") {
-      // Bloque 32: el negocio puede poner su propio mensaje (y suma "Es para regalo").
-      if (inicio?.detal) {
+      if (pendiente) {
+        // Antes de elegir ya había preguntado algo concreto: se contesta ESO (sin menú y sin hacérselo repetir).
+        trace.start = "first_question";
+        input = { ...input, text: pendiente.text, buttonId: null };
+        wamidsPreguntados = pendiente.wamids;
+        typedRefs = await referenciasEscritas(deps.tools.catalog, input.tenantId, input.text, [...state.lastShown, ...state.known].map((k) => k.reference));
+        state = rememberReferences(state, typedRefs, "customer");
+        selection = seleccionar(input.text, typedRefs);
+        for (const x of selection.selected) designated.add(x.reference);
+        registrarSeleccion();
+        // Si lo que preguntó fue «catálogo», sigue por la acción fija del catálogo (abajo).
+        startAction = resolveStartAction(input.text, null, vocabulario);
+      } else if (inicio?.detal) {
+        // Bloque 32: el negocio puede poner su propio mensaje (y suma "Es para regalo").
         const buttons = [menu.buttons[0], RETAIL_GIFT_BUTTON, menu.buttons[1]];
         return startDone("intent_menu", await sendMenu(inicio.detal, buttons, `${inicio.detal}\n\n${menu.writeOrCatalog}`));
+      } else {
+        return startDone("intent_menu", await sendMenu(menu.body, menu.buttons, menu.textFallback));
       }
-      return startDone("intent_menu", await sendMenu(menu.body, menu.buttons, menu.textFallback));
     }
     //   a2) Bloque 32 — acaba de elegir POR MAYOR y el negocio configuró su bienvenida: mensaje FIJO con
     //      botones (sin modelo). Sin esa config, el mayorista sigue como antes (el agente conversa).
@@ -1290,7 +1318,7 @@ export async function runAgentTurn(depsEntrada: AgentRuntimeDeps, input: AgentTu
   // 3) Contexto por capas. La lectura de las piezas de hombre (solo tiendas que separan Hombre y Mujer) corre EN PARALELO con la del historial: no suma espera al turno.
   const hombresListos = hombresDelTurno();
   const rows = await deps.history.recent({ phoneNumberId: input.phoneNumberId, waId: input.waId, sinceIso: new Date(now() - HISTORY_WINDOW_MS).toISOString(), limit: HISTORY_MAX_TURNS * 2 + 4 });
-  const turns: AITurn[] = [...historyTurns(rows, { excludeWamids: wamids, redactWamids: state.documentoWamids }), { role: "user", text: input.text }];
+  const turns: AITurn[] = [...historyTurns(rows, { excludeWamids: [...wamids, ...wamidsPreguntados], redactWamids: state.documentoWamids }), { role: "user", text: input.text }];
   const hombres = await hombresListos;
   const declarations = agentToolDeclarations(allowed, { genero: hombres !== null });
 

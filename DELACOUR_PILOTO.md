@@ -356,6 +356,10 @@ Gemini hasta que el cliente escribe lo que busca.
    cabe; por eso el texto es "Compra …".
 2. **Detal** (botón, o si el cliente escribe solo "detal") → queda guardado como DETAL. Luego recibe
    "¡Perfecto! ✨ ¿Qué quieres hacer?" con **🔎 Buscar una joya** / **📖 Ver catálogo**.
+   Excepción: si antes de elegir ya había escrito algo **concreto** (un producto, una referencia,
+   envíos, pagos, ubicación, materiales, "catálogo"…), en vez del menú se le **contesta eso** de una
+   vez, sin hacérselo repetir (vigencia: 12 horas; `lib/agente/primera-pregunta.ts`). Un saludo,
+   "info" o "precio" solos siguen mostrando el menú.
 3. **Buscar una joya** → "Cuéntame qué estás buscando y te ayudo a encontrarlo. Por ejemplo:
    dijes, aretes dorados, collar corazón…". Lo que el cliente escriba después entra a la búsqueda
    normal del agente, con sus herramientas y sin el catálogo en el prompt.

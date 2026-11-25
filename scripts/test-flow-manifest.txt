@@ -491,6 +491,7 @@ lib/agente/agente-flujo-comercial.test.ts
 lib/agente/agente-clasificacion.test.ts
 lib/agente/agente-checkout.test.ts
 lib/agente/agente-lenguaje.test.ts
+lib/agente/agente-lenguaje-real.test.ts
 lib/agente/lectura-referencias.test.ts
 lib/agente/agente-rafaga-fotos.test.ts
 lib/catalogo/pedidos/notificaciones.test.ts

@@ -31,6 +31,7 @@ import { formatCop } from "@/lib/business-agent-quote";
 import { ORDER_MAX_QUANTITY } from "@/lib/catalogo/pedido";
 import { CATALOG_LIMITS, GENEROS, REFERENCE_PATTERN, type Genero } from "@/lib/catalogo/domain";
 import { generoDe, hrefDeGenero } from "@/lib/catalogo/genero";
+import { formatoDeReferencia } from "@/lib/catalogo/referencias-sueltas";
 import { productPathIn, retailPath, wholesalePath, whatsappImagePath } from "@/lib/catalogo/publicacion";
 import { createResolucionCatalogo } from "@/lib/catalogo/resolucion";
 import { siteUrl } from "@/lib/site-url";
@@ -170,7 +171,8 @@ const reference = z
   .string()
   .trim()
   .max(24)
-  .transform((s) => s.toUpperCase())
+  // "DL769" o "dl 000769" son la misma referencia que "DL-000769" (si el modelo la copia como la escribió el cliente).
+  .transform((s) => formatoDeReferencia(s))
   .refine((s) => REFERENCE_PATTERN.test(s), { message: "Referencia inválida (ej. DL-000184)." });
 const orderId = z.string().regex(/^DL-ORD-[0-9A-HJKMNP-TV-Z]{6}$/);
 

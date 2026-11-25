@@ -40,11 +40,11 @@ npm run validar:agente -- --rapido  # sin las pruebas con Postgres embebido (~2 
 ```
 
 Corre las pruebas del manifiesto que tocan al agente (runtime, proveedor, catálogo, CMS, webhook, piloto) y las evaluaciones con el modelo **simulado**: el «cooperativo» (hace lo correcto: todo debe dar
-`PASS`) y el «adversario» (se equivoca a propósito: **0 `FAIL`**; lo que la protección frena es `BLOCKED-SAFE`). Nada toca Gemini, Meta ni Supabase. Línea base del 2026-11-17:
+`PASS`) y el «adversario» (se equivoca a propósito: **0 `FAIL`**; lo que la protección frena es `BLOCKED-SAFE`). Nada toca Gemini, Meta ni Supabase. Línea base del 2026-11-25:
 
 | Paso | Resultado esperado |
 | --- | --- |
-| Pruebas (`--rapido`) | 3.254 de 3.254 |
+| Pruebas (`--rapido`) | 3.290 de 3.290 (completa, con Postgres embebido: 3.674 de 3.674) |
 | Evaluación comercial · cooperativo | 30 `PASS` |
 | Evaluación comercial · adversario | 3 `PASS` · 27 `BLOCKED-SAFE` · 0 `FAIL` |
 | Evaluación de lenguaje · cooperativo | 158 `PASS` |
@@ -115,7 +115,19 @@ La tienda de Delacour separa **Hombre** y **Mujer** (columna `genero`); el agent
 - Cada pieza trae `para`, y el enlace `?genero=hombre` lo arma el backend (solo al detal).
 - Esto **no necesita ninguna migración nueva**: sin la 20261215 (columna `genero`), sin piezas de hombre o con más de 600, el agente es el de siempre. Código en `lib/agente/herramientas.ts`; pruebas en `lib/agente/agente-genero.test.ts`.
 
-## 7. Pendiente que solo se puede cerrar con saldo
+## 7. Lo que el sistema entiende sin gastar un token (clientes reales)
+
+Los mensajes que más pesan en la experiencia los decide el backend, sin modelo. Cada fallo encontrado al probar frases como las escribe la gente quedó con prueba en `lib/agente/agente-lenguaje-real.test.ts`:
+
+- **Datos del pedido**: la conversación («luego te escribo», «contraentrega», «me encanta», «mañana») nunca queda como nombre o ciudad; «Valentina 😊», «claro, Laura Gómez», «para cali» sí se entienden.
+- **Salidas**: «ya no», «no voy a comprar» cancelan el registro (la selección se conserva); «más tarde», «déjalo así» solo esperan.
+- **Asesora**: «me puede atender una persona», «llámenme», «me comunicas con la dueña» pasan de una vez («me pueden marcar el dije» es grabar: no pasa).
+- **Referencias a medias**: «DL769», «dl 000769», «ref 769» valen solo si existen en el catálogo.
+- **La primera pregunta**: si antes de elegir detal ya preguntó algo concreto, al elegir se le contesta eso (`primera-pregunta.ts`).
+
+Para sumar una expresión nueva: una línea en `lib/agente/lenguaje/lexico.ts` y su caso en la prueba.
+
+## 8. Pendiente que solo se puede cerrar con saldo
 
 - **Validar `genero` con el modelo real**: que Gemini lo envíe cuando el cliente dice «para mi novio / para ella» y lo omita cuando no lo dice. Las pruebas actuales (simuladas) comprueban todo el cableado, no la decisión del modelo.
 - La evaluación comercial y la de lenguaje **reales** con tope de gasto (§3, nivel 3) y comparar con la línea base simulada.
