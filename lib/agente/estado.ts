@@ -14,6 +14,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { GENEROS } from "@/lib/catalogo/domain";
 import { ORDER_MAX_QUANTITY } from "@/lib/catalogo/pedido";
 import { DELIVERY_TYPES, PAYMENT_METHODS } from "@/lib/catalogo/pedidos/contrato";
 
@@ -132,6 +133,11 @@ export const conversationStateSchema = z
         maxPrice: z.number().int().min(1).nullable(),
         /** Búsqueda de "parecidos" a esta referencia. */
         similarTo: reference.nullable(),
+        /**
+         * Para quién era la búsqueda (solo tiendas que separan Hombre y Mujer): «muéstrame más» sigue en el MISMO lado. Opcional sin default y solo se escribe cuando existe: un negocio que no
+         * separa guarda el mismo estado de siempre, y un rollback del código no invalida los estados guardados.
+         */
+        gender: z.enum(GENEROS).optional(),
         offset: z.number().int().min(0),
         total: z.number().int().min(0),
         relaxed: z.boolean(),
@@ -161,6 +167,15 @@ export const conversationStateSchema = z
      * reemplazan por "[documento de identidad]" (el documento nunca entra a un prompt). Opcional sin default.
      */
     documentoWamids: z.array(z.string().min(1).max(200)).max(20).optional(),
+    // --- La primera pregunta (antes de elegir detal o por mayor) ---
+    /**
+     * Lo concreto que el cliente escribió ANTES de elegir su modalidad: al elegir detal se contesta eso, sin hacerle repetirlo (ver primera-pregunta.ts). Opcional sin default:
+     * solo existe entre la pregunta fija y la elección, así un rollback del código a lo sumo reinicia una conversación que apenas empezaba.
+     */
+    preguntaPendiente: z
+      .object({ text: z.string().min(1).max(500), wamids: z.array(z.string().min(1).max(200)).min(1).max(MAX_RECENT_WAMIDS), at: z.iso.datetime() })
+      .strict()
+      .optional(),
   })
   .strict();
 

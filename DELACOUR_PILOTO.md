@@ -1,5 +1,8 @@
 # Piloto de Delacour — preparación técnica (Bloque 24)
 
+> **Documento HISTÓRICO por bloques (24 a 35).** Cuenta cómo se llegó aquí y conserva el detalle de cada bloque; **no es la guía vigente**. Para saber dónde vive cada cosa, cómo validar el agente (con y sin saldo de
+> Gemini), qué hacer si no hay saldo y cuánto cuesta cada mensaje: [`docs/AGENTE_JOYERIA.md`](docs/AGENTE_JOYERIA.md).
+
 Estado al **24-sep-2026**. Este documento es el puente entre "probado localmente" y "piloto real":
 qué quedó comprobado con el código real, qué solo se puede comprobar en producción y la lista
 exacta de pruebas manuales para cuando se encienda Gemini.
@@ -353,6 +356,10 @@ Gemini hasta que el cliente escribe lo que busca.
    cabe; por eso el texto es "Compra …".
 2. **Detal** (botón, o si el cliente escribe solo "detal") → queda guardado como DETAL. Luego recibe
    "¡Perfecto! ✨ ¿Qué quieres hacer?" con **🔎 Buscar una joya** / **📖 Ver catálogo**.
+   Excepción: si antes de elegir ya había escrito algo **concreto** (un producto, una referencia,
+   envíos, pagos, ubicación, materiales, "catálogo"…), en vez del menú se le **contesta eso** de una
+   vez, sin hacérselo repetir (vigencia: 12 horas; `lib/agente/primera-pregunta.ts`). Un saludo,
+   "info" o "precio" solos siguen mostrando el menú.
 3. **Buscar una joya** → "Cuéntame qué estás buscando y te ayudo a encontrarlo. Por ejemplo:
    dijes, aretes dorados, collar corazón…". Lo que el cliente escriba después entra a la búsqueda
    normal del agente, con sus herramientas y sin el catálogo en el prompt.

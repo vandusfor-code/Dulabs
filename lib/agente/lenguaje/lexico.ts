@@ -65,6 +65,9 @@ export const INICIO_DE_PREGUNTA = [
   "es posible", "sera que", "me pueden", "me puedes", "incluye", "tiene costo", "tiene algun costo", "llega", "demora", "tarda",
   // Bloque 28 (auditoría final): hipótesis y preguntas encadenadas sin signo ("y si lo recojo", "pero cuánto cuesta").
   "y si", "que tal si", "que pasa si", "y cuanto", "y cuando", "y donde", "pero cuanto", "pero cuando", "que precio", "que valor",
+  // Preguntas sin signo que escriben los clientes ("me regala el precio", "está disponible", "viene en plata", "se demora mucho").
+  "me regala el precio", "me regalas el precio", "me regala precio", "me regalas precio", "me das el precio", "me da el precio", "me das precio", "me da precio",
+  "esta disponible", "sigue disponible", "estan disponibles", "viene en", "vienen en", "se demora", "demora mucho",
 ] as const;
 
 // ---------------------------------------------------------------------------
@@ -78,6 +81,8 @@ export const ENTREGA = {
   domicilio: [
     "domicilio", "envio", "enviar", "envien", "enviarlo", "enviarla", "enviarlos", "me lo envian", "me la envian", "mandar", "manden", "mandarlo",
     "me lo mandan", "que me lo manden", "que me lo lleven", "que me la lleven", "a mi casa", "a la casa", "llegue a mi casa", "a domicilio",
+    // Quien nombra una transportadora o un mensajero está pidiendo que se lo envíen. («deprisa» solo con «por»: «lo necesito deprisa» es urgencia.)
+    "servientrega", "interrapidisimo", "inter rapidisimo", "coordinadora", "por deprisa", "tcc", "por envia", "mensajeria", "mensajero", "domiciliario",
   ],
 } as const;
 
@@ -85,10 +90,13 @@ export const PAGO = {
   pago_en_tienda: [
     "pago en tienda", "en tienda", "tienda", "efectivo", "efectivo en tienda", "local", "en el local", "pago en el local", "en persona", "pago presencial",
     "presencial", "pago alla", "pago ahi", "voy a pagar alla", "pagar alla", "pago al recoger", "al recoger", "pago cuando vaya", "cuando vaya", "cuando pase",
+    "cuando recoja", "cuando lo recoja", "al recogerlo", "pago al recogerlo", "cuando vaya a recoger",
   ],
   transferencia: [
     "transferencia", "transferir", "transfiero", "te transfiero", "consignacion", "consignar", "consigno", "nequi", "daviplata", "bancolombia", "pse",
     "transferencia bancaria", "por transferencia", "pago por transferencia",
+    // Llaves de Bre-B (pagos inmediatos). «llave» SOLO dentro de una frase de pago: una «llave» también es un dije.
+    "bre b", "breb", "por la llave", "por llave", "a la llave", "a la cuenta", "a su cuenta",
   ],
   /** Link de pago / tarjeta. Solo se reconoce si el negocio ofrece "link_pago". */
   link_pago: [
@@ -113,6 +121,8 @@ export const MARCADORES_CORRECCION = ["no", "mejor", "perdon", "perdona", "discu
 export const SALIDA_CANCELAR = [
   "cancelar", "cancela", "cancelalo", "cancelala", "cancelar pedido", "cancelar el pedido", "cancela el pedido", "cancelar mi pedido", "quiero cancelar",
   "quiero cancelar el pedido", "ya no quiero", "ya no lo quiero", "ya no la quiero", "ya no quiero nada", "no quiero nada", "olvidalo",
+  // Formas de decir «mejor no sigamos» (cancelar el registro no borra la selección: se puede retomar). «Dejemos así» NO está: también puede ser «déjalo como está» (ver ESPERA).
+  "ya no", "no quiero comprar", "ya no quiero comprar", "no voy a comprar", "ya no voy a comprar", "cancela todo", "cancelar todo",
 ] as const;
 
 /** Mensaje COMPLETO que vuelve a la selección para cambiar productos (conserva los productos). */
@@ -126,8 +136,15 @@ export const SALIDA_MODIFICAR = [
 /** El cliente duda o se retracta SIN decir qué cambia: se le pregunta qué quiere cambiar (nada se modifica). */
 export const DUDA = ["me arrepenti", "mejor no", "no estoy seguro", "no estoy segura", "lo estoy pensando", "cambie de opinion", "me confundi", "me equivoque", "perdon", "perdona", "disculpa", "espera me equivoque", "me enrede", "no era eso", "eso no"] as const;
 
-/** Pide un momento: se le espera (nada se modifica). */
-export const ESPERA = ["espera", "esperame", "espere", "un momento", "un momentico", "un segundo", "un seg", "dame un momento", "ya te digo", "ahorita te digo", "dejame ver", "dejame pensar", "ya vuelvo", "ya te escribo"] as const;
+/** Pide un momento o lo deja para después: se le espera (nada se modifica y nada de esto es un dato). */
+export const ESPERA = [
+  "espera", "esperame", "espere", "un momento", "un momentico", "un segundo", "un seg", "dame un momento", "dame un momentico", "ya te digo", "ahorita te digo", "dejame ver", "dejame pensar", "ya vuelvo", "ya te escribo",
+  "luego te escribo", "mas tarde te escribo", "despues te escribo", "te escribo luego", "te escribo mas tarde", "te escribo despues", "despues compro", "luego compro", "mas tarde compro",
+  "despues", "luego", "mas tarde", "ahora no puedo", "ahorita no puedo", "manana te confirmo", "manana te escribo", "te confirmo manana", "te confirmo mas tarde", "ya te confirmo",
+  "lo voy a pensar", "voy a pensarlo", "dejame pensarlo", "lo pensare", "voy a ver",
+  // Ambiguas («no sigamos» o «déjalo como está»): ante la duda nada se cancela ni se cambia, y tampoco es un dato.
+  "dejemos asi", "dejemoslo asi", "asi dejemos", "dejalo asi", "dejemos asi por ahora",
+] as const;
 
 /** Anuncia que va a mandar la dirección (no es la dirección). */
 export const ANUNCIA_DIRECCION = ["ahorita te la mando", "ahorita te la paso", "ahorita te la envio", "ahora te la mando", "ahora te la paso", "ya te la paso", "te la paso", "ahorita te mando la direccion", "ahorita te paso la direccion", "en un momento te la mando", "te mando la direccion", "te envio la direccion", "ya te la mando", "ya te la envio", "te la mando", "te la envio", "ya te paso la direccion", "te paso la direccion", "espera te la mando", "dejame buscarla", "ahi te va", "ya te mando la direccion"] as const;
@@ -137,7 +154,9 @@ export const ANUNCIA_DIRECCION = ["ahorita te la mando", "ahorita te la paso", "
 // ---------------------------------------------------------------------------
 export const AFIRMACIONES = ["si", "sip", "sipi", "dale", "ok", "listo", "de una", "correcto", "confirmo", "confirmado", "confirmar", "claro", "perfecto", "vale", "va", "bueno", "esta bien", "todo bien", "adelante", "hagamoslo", "de acuerdo", "hecho", "eso", "exacto", "asi es"] as const;
 export const NEGACIONES = ["no", "nop", "nope", "nel", "para nada", "no gracias", "negativo"] as const;
-export const SALUDOS = ["hola", "buenas", "buenos dias", "buen dia", "buenas tardes", "buenas noches", "hey", "hello", "ola", "holi", "que tal", "saludos"] as const;
+export const SALUDOS = ["hola", "buenas", "buenos dias", "buen dia", "buenas tardes", "buenas noches", "hey", "hello", "ola", "holi", "que tal", "saludos", "holis", "muy buenas", "muy buenos dias", "muy buenas tardes", "muy buenas noches", "quiubo", "que hubo", "saludos cordiales", "cordial saludo"] as const;
+/** Lo que puede acompañar a un saludo sin que deje de ser solo un saludo ("hola linda", "buenas amiga, ¿cómo están?"). */
+export const VOCATIVOS_SALUDO = ["linda", "hermosa", "bella", "bonita", "preciosa", "reina", "nena", "amiga", "amigo", "senora", "senor", "senorita", "dona", "don", "como estas", "como esta", "como estan", "como esta usted", "como vas", "que mas", "feliz dia", "feliz tarde", "feliz noche", "hola"] as const;
 export const CORTESIA = ["gracias", "muchas gracias", "mil gracias", "por favor", "gracias por favor", "ok gracias", "listo gracias", "vale gracias"] as const;
 
 // ---------------------------------------------------------------------------
@@ -160,6 +179,8 @@ export const SUMAR_UNO = ["ponle otro", "ponle otra", "ponle uno mas", "agregale
 export const RESTAR_UNO = ["quita uno", "quita una", "quitale uno", "quitale una", "uno menos", "una menos", "resta uno", "resta una", "saca uno", "saca una"] as const;
 /** Quitar un producto de la selección / del pedido ("quita ese", "borra el primero"). */
 export const QUITAR = ["quita", "quitar", "quitale", "elimina", "eliminar", "borra", "borrar", "saca", "sacar", "no quiero", "ya no quiero", "remueve", "retira"] as const;
+/** La orden con el pronombre pegado, como mensaje completo ("quítalo", "bórrala"). */
+export const QUITAR_SOLO = ["quitalo", "quitala", "quitalos", "quitalas", "sacalo", "sacala", "borralo", "borrala", "eliminalo", "eliminala"] as const;
 
 // ---------------------------------------------------------------------------
 // 7. Nombre: palabras que NUNCA forman parte de un nombre (intención, comando, producto, pregunta)
@@ -177,7 +198,23 @@ export const NO_ES_NOMBRE = new Set([
   // Bloque 28 (auditoría final): ubicación, atributos y posiciones nunca son un nombre ("vivo en Montería", "el dorado", "el segundo", "para mi").
   "vivo", "vive", "vivimos", "queda", "para", "mi", "dorado", "dorada", "dorados", "doradas", "plateado", "plateada", "plateados", "plateadas", "oro", "plata",
   "primero", "primera", "segundo", "segunda", "tercero", "tercera", "ultimo", "ultima", "arriba", "abajo", "color", "talla", "ahorita", "mando", "paso",
+  // Frases de conversación que se colaban como nombre o ciudad del pedido ("luego te escribo", "ya transferí", "me encanta", "estoy ocupada").
+  // Solo pronombres, verbos y adverbios que NO forman parte de un nombre ni de un apellido colombiano (por eso no van "caro", "reina", "linda", "rosa"…).
+  "te", "me", "se", "nos", "ya", "asi", "quien", "quienes", "estoy", "estamos", "estan", "voy", "vamos", "va", "tengo", "tenemos", "puede", "pueden",
+  "ayudame", "ayudar", "ayudeme", "colaborame", "dejame", "deje", "dejemos", "dejamos", "dejalo", "dejemoslo", "dejelo", "pensar", "pensarlo", "pienso", "pensare", "pensando",
+  "escribo", "escribe", "escribimos", "escribire", "compro", "comprare", "transferi", "transferido", "pague", "pagado", "consigne", "consignado", "envie", "enviado", "mande",
+  "encanta", "encantan", "gusta", "gustan", "demora", "demoran", "llega", "llegan", "llego", "vuelvo", "ocupada", "ocupado", "hablar", "hablo", "llamar",
+  "eres", "bot", "robot", "muy", "super", "costoso", "costosa", "economico", "economica", "barato", "barata", "luego", "despues", "ahora", "hoy", "ayer", "momento", "momentico", "rato",
+  "bendiciones", "bendiga", "comprobante", "pantallazo", "entiendo", "entendi", "sabe", "sabes",
+  // Formas de pago, momentos y condiciones ("contraentrega", "gratis", "en la tarde"). "domingo" no: es un nombre y hay ciudades que lo llevan.
+  "contra", "contraentrega", "contrapago", "entrega", "entregan", "gratis", "manana", "tarde", "noche", "semana", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado",
 ]);
+/** Palabras que, SOLAS, son un trato y no un nombre ni una ciudad ("amiga", "hermosa"). Con más palabras no se miran ("Amiga Joyas"). */
+export const VOCATIVOS_NO_DATO = new Set(["amiga", "amigo", "mija", "mijo", "parce", "senora", "senor", "senorita", "seno", "hermosa", "bonita", "preciosa", "buenas"]);
+/** Frases que hablan de la pieza (o de un lugar genérico) y no son un dato ("es de acero": «Acero» solo sí puede ser un apellido). */
+export const FRASES_NO_DATO = ["de acero", "de rodio", "centro comercial"] as const;
+/** Lugares genéricos que alguien nombra y no son una ciudad ("estoy en el trabajo"), con o sin artículo. */
+export const LUGARES_QUE_NO_SON_CIUDAD = new Set(["trabajo", "casa", "oficina", "universidad", "colegio", "hospital", "centro"]);
 /**
  * Palabras de NO_ES_NOMBRE que SÍ aparecen en nombres de negocio ("Tienda Mayorista Luna"): se aceptan
  * si el nombre trae además una palabra propia; solas ("tienda", "mayorista") nunca son un nombre. Las del
@@ -235,9 +272,24 @@ export const PIDE_CATALOGO = ["catalogo", "link", "enlace", "pagina", "tienda en
 // 10. Modalidad (solo la PRIMERA clasificación; un cambio después lo hace una asesora)
 // ---------------------------------------------------------------------------
 /** Inferir DETAL es seguro (es el canal restrictivo). Mensaje COMPLETO. */
-export const DETAL_INICIAL = ["soy particular", "particular", "es para mi", "para mi", "para uso personal", "uso personal", "persona natural", "es un regalo", "para regalar", "compra personal", "compro para mi"] as const;
+export const DETAL_INICIAL = ["soy particular", "particular", "es para mi", "para mi", "para uso personal", "uso personal", "persona natural", "es un regalo", "para regalar", "compra personal", "compro para mi", "por unidad", "una sola", "solo una", "solo uno", "uno solo", "para regalo", "es para regalo"] as const;
+/** «Es para mi mamá», «un regalo para mi novio»: compra para una persona (detal). Palabras de a quién va. */
+export const PARA_ALGUIEN = ["novio", "novia", "mama", "papa", "esposo", "esposa", "hijo", "hija", "amigo", "amiga", "hermano", "hermana", "pareja", "abuela", "abuelo", "tia", "tio", "suegra", "suegro", "sobrino", "sobrina", "prima", "primo", "jefe", "jefa"] as const;
 /** MAYORISTA solo con la palabra explícita. Mensaje COMPLETO. "tengo una tienda" o "soy empresa" NO clasifican. */
 export const MAYOR_INICIAL = ["mayor", "al mayor", "por mayor", "al por mayor", "mayorista", "soy mayorista", "compra mayorista", "precio mayorista", "mayoreo"] as const;
+
+/**
+ * Temas que, escritos ANTES de elegir detal o por mayor, merecen respuesta apenas elija (además de sus productos y las referencias): envíos, pagos, ubicación, horarios,
+ * materiales, garantía, regalos y el catálogo. Un saludo, «info» o «precio» solos no están: ahí sirve el menú.
+ */
+export const TEMAS_DE_CONSULTA = [
+  "envio", "envios", "envian", "enviar", "domicilio", "domicilios",
+  "pago", "pagos", "pagar", "transferencia", "nequi", "daviplata", "contra entrega", "contraentrega",
+  "ubicacion", "ubicados", "donde estan", "donde quedan", "donde queda", "direccion", "tienda fisica", "punto fisico",
+  "horario", "horarios", "a que hora",
+  "garantia", "material", "materiales", "plata", "oro", "acero", "rodio", "cover gold", "bano de oro",
+  "regalo", "regalar", "catalogo", "referencia",
+] as const;
 
 /**
  * Bloque 32 — ciudades de Colombia que se reconocen AL FINAL de una dirección ("Cra 24 n 16-54 pasto")

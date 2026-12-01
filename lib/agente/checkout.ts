@@ -37,6 +37,7 @@ import { formatCop } from "@/lib/business-agent-quote";
 import { publicView, type DeliveryType, type OrderChannel, type OrderPublicView, type PaymentMethod } from "@/lib/catalogo/pedidos/contrato";
 import { OrderError, conversationKey, requestFingerprint, type CheckoutData, type OrderEngine } from "@/lib/catalogo/pedidos/motor";
 import { extractReferences } from "@/lib/catalogo/resolucion";
+import { prefijosDe, referenciasCandidatas } from "@/lib/catalogo/referencias-sueltas";
 import type { OrderContact } from "@/lib/catalogo/pedidos/repositorio";
 import { MAX_CART_LINES, type CheckoutState, type CheckoutStep, type ConversationState } from "@/lib/agente/estado";
 import { isExplicitConfirmation } from "@/lib/agente/etapa";
@@ -391,6 +392,10 @@ const ENTRY = [
   /^(si )?(me )?(lo|la|los|las) llevo( (todo|todos|ya|por favor))*$/,
   /^(como|donde) (pago|puedo pagar|hago el pedido|hago la compra)$/,
   /^(quiero )?(comprar|pagar|finalizar)( pedido| compra)?$/,
+  // "¿cómo lo compro?", "¿cómo hago para comprarlo?", "quiero ordenarlo" (con la selección vacía no hace nada: lo atiende el modelo).
+  /^como (me )?(lo|la|los|las) (compro|adquiero|pido)( (por favor|ya))?$/,
+  /^como (compro|adquiero|hago para (comprar|pedir|adquirir)(lo|la|los|las)?|se hace (el|un) pedido)$/,
+  /^(quiero|deseo) (ordenar)(lo|la|los|las)?$/,
 ];
 
 /** Frase FIJA de "quiero comprar lo que tengo" (sin productos nuevos). */
@@ -414,7 +419,7 @@ const NO_REFERENCE = new Set(["no", "nop", "ninguna", "ninguno", "no tengo", "si
 
 const palabras = (s: string) => s.trim().split(/\s+/).filter((w) => /\p{L}{2,}/u.test(w)).length;
 
-const MISMO_NUMERO = /^(si |es )?(el |este |ese )?(mismo|mismito)( numero| celular| whatsapp)?$|^(este|ese) (numero|celular|whatsapp)$|^(al|el) que (te )?escribo$|^(desde )?el (de|del) (whatsapp|chat)$|^(el )?(mismo|este) (de|del) (whatsapp|chat)$/;
+const MISMO_NUMERO = /^(si |es )?(a |al )?(el |este |ese )?(mismo|mismito)( numero| celular| whatsapp| wasap)?( (de|del) (whatsapp|wasap|chat))?$|^(si )?(a )?(este|ese)( numero| celular| whatsapp| wasap)?$|^(al|el) que (te )?escribo$|^(desde )?el (de|del) (whatsapp|chat)$|^(el )?(mismo|este) (de|del) (whatsapp|chat)$|^(el|este) de aqui$/;
 
 /** Teléfono para la entrega: "este mismo" (si el negocio lo acepta) => el WhatsApp del cliente; si no, un celular válido. */
 export function leerTelefono(text: string, opts: { aceptaMismo: boolean; waId: string; buttonId?: string | null }): { telefono: string } | { error: "invalido" | "escribelo" } {
@@ -1249,10 +1254,12 @@ const NUMERO = (w: string): number | null => (/^\d{1,2}$/.test(w) ? Number(w) : 
 /** El producto del pedido al que se refiere el mensaje: el único, o el que la selección determinista señala. */
 function objetivo(text: string, lines: readonly Linea[]): string | "ambiguo" {
   if (lines.length === 1) return lines[0].reference;
+  // Referencias exactas y las escritas a medias ("quita la dl 769") que son de ESTE pedido.
+  const sueltas = referenciasCandidatas(text, prefijosDe(lines.map((l) => l.reference))).filter((r) => lines.some((l) => l.reference === r));
   const sel = resolveSelection(
     text,
     lines.map((l) => ({ reference: l.reference, name: l.product_name })),
-    { typedReferences: extractReferences(text), lenguaje: true },
+    { typedReferences: [...new Set([...extractReferences(text), ...sueltas])], lenguaje: true },
   );
   return sel.selected.length === 1 ? sel.selected[0].reference : "ambiguo";
 }

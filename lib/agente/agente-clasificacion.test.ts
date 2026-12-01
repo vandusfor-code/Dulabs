@@ -220,7 +220,7 @@ describe("B25 · qué eligió el cliente (determinista)", () => {
 });
 
 describe("B25 · A–B clasificación de un contacto nuevo", () => {
-  it("A. nuevo → se le pregunta (botones, SIN modelo, sin precios) → elige detal → catálogo y precios al detal", async () => {
+  it("A. nuevo → se le pregunta (botones, SIN modelo, sin precios) → elige detal → se contesta lo que preguntó, con precios al detal", async () => {
     const { luna, sol } = await aretes();
     const r0 = await turno([], "hola, busco aretes");
     assert.equal(r0.outcome, "replied");
@@ -231,16 +231,17 @@ describe("B25 · A–B clasificación de un contacto nuevo", () => {
     assert.deepEqual(r0.trace.classification, { action: "asked", channel: null, origin: null });
     assert.equal(await canales.get(KEY_A), null, "preguntar no clasifica");
 
-    const r1a = await turno([], "Comprar al detal");
-    assert.deepEqual(r1a.trace.classification, { action: "classified", channel: "retail", origin: "cliente" });
-    assert.equal(r1a.trace.start, "intent_menu", "Bloque 26: tras elegir detal, el menú fijo (sin modelo)");
-    assert.equal(r1a.provider.requests.length, 0);
+    // Ya había dicho qué buscaba: al elegir se le contesta ESO, sin menú y sin hacérselo repetir.
+    const r1 = await turno([call("search_products", { query: "aretes" }), presentar], "Comprar al detal");
+    assert.deepEqual(r1.trace.classification, { action: "classified", channel: "retail", origin: "cliente" });
+    assert.equal(r1.trace.start, "first_question");
     assert.equal((await canales.get(KEY_A))?.channel, "retail", "guardado en el backend, no en la memoria del modelo");
     assert.equal(canales.events.length, 1);
-    const r1 = await turno([call("search_products", { query: "aretes" }), presentar], "aretes");
+    assert.deepEqual(r1.provider.requests[0].turns, [{ role: "user", text: "hola, busco aretes" }], "una sola vez, sin el botón");
     const precios = new Map((lastToolOutputs(r1.provider.requests[1])[0].candidates as Array<{ reference: string; unit_price: number }>).map((c) => [c.reference, c.unit_price]));
     assert.deepEqual([precios.get(luna.reference), precios.get(sol.reference)], [45_000, 52_000], "precio al detal");
     assert.equal((await estado()).channel?.source, "customer_classification");
+    assert.equal((await estado()).preguntaPendiente, undefined, "ya se contestó: no queda guardada");
     // Catálogo: el enlace del canal detal (nunca el mayorista con su token).
     const r2 = await turno([call("get_catalog_link"), (req) => ({ text: `Aquí está: ${(lastToolOutputs(req)[0] as { url: string }).url}` })], "pásame el catálogo");
     const link = lastToolOutputs(r2.provider.requests[1])[0] as { url: string; channel: string };
@@ -700,5 +701,73 @@ describe("B26 · flujo inicial de Delacour: modalidad → intención (sin modelo
     assert.equal(r.trace.start, null);
     assert.equal(buttons.length, 0);
     assert.equal(canales.rows.size, 0);
+  });
+});
+
+describe("la primera pregunta no se pierde: al elegir detal se contesta", () => {
+  const [DETAL, MAYOR] = CHANNEL_QUESTION.buttons;
+  const elegir = (script: SimulatedStep[] = [], boton: { id: string; title: string } = DETAL) => turno(script, boton.title, { buttonId: boton.id });
+  const ultimo = (req: AIGenerateRequest) => req.turns[req.turns.length - 1];
+
+  it("un saludo o un «?» no borran lo que ya preguntó; dos mensajes con contenido se suman", async () => {
+    await aretes();
+    await turno([], "hola");
+    await turno([], "¿tienen aretes?");
+    await turno([], "en plata");
+    await turno([], "?");
+    const r = await elegir([call("search_products", { query: "aretes plata" }), presentar]);
+    assert.equal(r.trace.start, "first_question");
+    assert.deepEqual(ultimo(r.provider.requests[0]), { role: "user", text: "¿tienen aretes?\nen plata" });
+    const todo = r.provider.requests[0].turns.map((t) => ("text" in t ? t.text : "")).join("\n");
+    assert.equal(todo.split("¿tienen aretes?").length, 2, "la pregunta va una sola vez");
+    assert.equal(r.reply?.startsWith("Opciones:"), true);
+  });
+
+  it("solo saludos o «info»: sale el menú de siempre, sin modelo", async () => {
+    for (const t of ["hola", "buenas tardes", "info", "precio", "me regalas información"]) await turno([], t);
+    const r = await elegir();
+    assert.equal(r.trace.start, "intent_menu");
+    assert.equal(r.provider.requests.length, 0);
+  });
+
+  it("una referencia escrita antes cuenta como señalada por el cliente", async () => {
+    const { luna } = await aretes();
+    await turno([], `hola, me interesa la ${luna.reference.replace("-", " ")}`);
+    const r = await elegir([{ text: "Son los Aretes Luna 😊" }]);
+    assert.deepEqual(r.trace.selection, [{ reference: luna.reference, via: "reference" }]);
+    assert.ok((await estado()).known.some((k) => k.reference === luna.reference && k.via === "customer"));
+    assert.ok(r.provider.requests[0].system.includes(`"seleccion_del_cliente":[{"referencia":"${luna.reference}"`));
+  });
+
+  it("si preguntó «catálogo», al elegir detal sale el enlace fijo del detal (sin modelo)", async () => {
+    await turno([], "catálogo");
+    const r = await elegir();
+    assert.equal(r.trace.start, "catalog_link");
+    assert.equal(r.provider.requests.length, 0);
+    assert.equal(r.reply, START_MESSAGES.catalog(`${SITE}/catalogo/${slug}`));
+  });
+
+  it("pasado medio día, la pregunta vieja no se contesta sola: sale el menú", async () => {
+    await turno([], "¿tienen anillos?");
+    reloj += 13 * 60 * 60 * 1000;
+    const r = await elegir();
+    assert.equal(r.trace.start, "intent_menu");
+    assert.equal((await estado()).preguntaPendiente, undefined);
+  });
+
+  it("por mayor: nada cambia (conversa el modelo con el historial) y la pregunta guardada se descarta", async () => {
+    await turno([], "¿tienen aretes?");
+    const r = await elegir([{ text: "¡Claro! ¿Tienes negocio?" }], MAYOR);
+    assert.equal(r.trace.start, null);
+    assert.deepEqual(ultimo(r.provider.requests[0]), { role: "user", text: MAYOR.title });
+    assert.equal((await estado()).preguntaPendiente, undefined);
+  });
+
+  it("con el menú de detal propio del negocio, la pregunta igual se contesta primero", async () => {
+    const propio = cfg({ negocio: { nombre_agente: "Sofía", inicio: { detal: "¡Genial! Escríbeme qué buscas ✨" } } });
+    await turno([], "¿hacen envíos a Pasto?", { config: propio });
+    const r = await turno([{ text: "Sí, te lo enviamos 😊" }], DETAL.title, { config: propio, buttonId: DETAL.id });
+    assert.equal(r.trace.start, "first_question");
+    assert.deepEqual(ultimo(r.provider.requests[0]), { role: "user", text: "¿hacen envíos a Pasto?" });
   });
 });
