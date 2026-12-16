@@ -57,7 +57,7 @@ export default function DuGo(){
   }catch{close.current();activate(false);set({...blank,status:"Pase no válido"})}
  }
  return <main className="min-h-screen bg-[#f6f7f5] text-[#141715] px-5 pb-12">
- <header className="mx-auto flex max-w-5xl items-center gap-2 py-7 border-b border-black/10"><Route size={25}/><strong className="text-xl tracking-tight">DuGo</strong><span className="text-sm text-gray-600">by DuLabs</span><span className="ml-auto text-xs font-medium border border-black/15 rounded-full px-3 py-1">Prueba privada</span></header>
+ <header className="mx-auto flex max-w-5xl items-center gap-2 py-7 border-b border-black/10"><Route size={25}/><strong className="text-xl tracking-tight">DuGo</strong><span className="text-sm text-gray-600">by DuLabs</span><span className="ml-auto text-xs font-medium border border-black/15 rounded-full px-3 py-1"><a className="underline" href="/dugo/portal">Portal DuGo</a></span></header>
  <div className="mx-auto max-w-5xl grid items-center gap-10 pt-12 md:grid-cols-2 md:pt-24">
  <section><div className="text-sm flex gap-2 items-center mb-6"><ScanLine size={19}/> WhatsApp · Dispositivos vinculados</div>
  <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.08]">Conecta tu WhatsApp con DuGo</h1>
@@ -73,3 +73,4 @@ export default function DuGo(){
  <button className="mt-6 text-sm underline" onClick={()=>{close.current();activate(false);set(blank)}}>Cerrar panel</button></>}
  </section></div></main>
 }
+

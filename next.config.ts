@@ -95,6 +95,14 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' wss://eobppllxqzlrymagtumi.supabase.co https://eobppllxqzlrymagtumi.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" },
         ],
       },
+      {
+        source: "/dugo/portal/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://vyphhcekfzdfbvktdkko.supabase.co; font-src 'self'; connect-src 'self' wss://vyphhcekfzdfbvktdkko.supabase.co https://vyphhcekfzdfbvktdkko.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" },
+        ],
+      },
     ];
   },
 };
