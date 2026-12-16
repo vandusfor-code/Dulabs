@@ -1,0 +1,23 @@
+{
+  "name": "DuGo by DuLabs",
+  "short_name": "DuGo",
+  "lang": "es-CO",
+  "id": "/dugo/portal",
+  "start_url": "/dugo/portal",
+  "scope": "/dugo/portal",
+  "display": "standalone",
+  "background_color": "#f8fafb",
+  "theme_color": "#006241",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

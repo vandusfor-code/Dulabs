@@ -1,3 +1,4 @@
+import { InstallApp } from "./InstallApp";
 import { useState } from "react";
 import { db, go, base, fail } from "./client";
 import {
@@ -23,6 +24,7 @@ export function Landing() {
 				<a className="btn alt" href={`${base}/login`}>
 					Iniciar sesión
 				</a>
+				<InstallApp />
 			</div>
 			<div className="grid">
 				{[
@@ -219,6 +221,7 @@ export function Access({ path }: { path: string }) {
 					<a href={`${base}/forgot-password`}>Olvidé mi contraseña</a>
 				)}
 			</form>
+			<InstallApp />
 		</section>
 	);
 }

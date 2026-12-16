@@ -1,4 +1,5 @@
 "use client";
+import { InstallApp } from "./InstallApp";
 import { useEffect, useState } from "react";
 import { LogOut } from "lucide-react";
 import { db, go, base, type Company, fail } from "./client";
@@ -235,6 +236,7 @@ export default function Portal() {
 						{company.role} · {email}
 					</small>
 					<h1>{company.tenants.name}</h1>
+					<InstallApp />
 					{owner ? (
 						<>
 							{menu}

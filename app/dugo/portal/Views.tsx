@@ -1,3 +1,4 @@
+import { InstallApp } from "./InstallApp";
 import { useEffect, useState } from "react";
 import {
 	Bike,
@@ -747,6 +748,7 @@ export function Rider({
 				<a className="btn alt" href={`${base}/companies`}>
 					Cambiar empresa
 				</a>
+				<InstallApp />
 				<button
 					type="button"
 					onClick={() => void db?.auth.signOut({ scope: "local" })}

@@ -1356,3 +1356,27 @@
 @media(max-width:959px){.dg.admin .dashboard .kpis{margin-bottom:11px}.dg.admin .dashboard .hello h1{font-size:22px}.dg.admin .dashboard .recent .line{min-height:46px}}
 @media(max-width:390px) and (max-height:815px){.dg.admin .dashboard .mapEmpty{min-height:85px}.dg.admin .dashboard .recent .line{min-height:41px}}
 @media(prefers-color-scheme:dark){.dg .badge.DELIVERED{background:#143f2a;color:#95e6af}.dg .stat i{background:#173f2a;color:#95e6af}.dg .stat:nth-child(3) i,.dg .stat:nth-child(5) i{color:#ffc879;background:#48331a}}
+
+.dg dialog.installHelp {
+	position: fixed;
+	inset: 0;
+	margin: auto;
+	width: min(360px, 90vw);
+	padding: 24px;
+	border: 0;
+	border-radius: 20px;
+	background: white;
+	color: #101828;
+	text-align: left;
+}
+.dg .installHelp::backdrop {
+	background: rgb(9 20 37 / 55%);
+}
+.dg .installHelp p {
+	margin: 12px 0 20px;
+	line-height: 1.55;
+}
+.dg form + .installApp {
+	margin-top: 12px;
+	width: 100%;
+}
