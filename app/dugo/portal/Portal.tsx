@@ -1,21 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
-import {
-	Route,
-	House,
-	MessagesSquare,
-	Package,
-	Users,
-	Menu,
-	LogOut,
-} from "lucide-react";
+import { LogOut } from "lucide-react";
 import { db, go, base, type Company, fail } from "./client";
+import { Logo, Shell } from "./Views";
+import { LinkPhone, Inbox } from "./Inbox";
 import { Operations, Tracking } from "./Operations";
 import { Access, Landing } from "./Access";
 import { Setup, type Settings } from "./Setup";
-const sections = ["", "/conversations", "/deliveries", "/couriers", "/more"];
 export default function Portal() {
-	const [path, route] = useState<string | null>(null),
+	const [name, setName] = useState(""),
+		[path, route] = useState<string | null>(null),
 		[email, identify] = useState(""),
 		[notice, say] = useState(""),
 		[companies, list] = useState<Company[]>([]),
@@ -48,6 +42,7 @@ export default function Portal() {
 			}
 			identify(user.email || "");
 			const m = user.user_metadata;
+			setName(m.given_name || user.email?.split("@")[0] || "Equipo");
 			if (m.accepted && m.given_name) {
 				const { error } = await client.from("profiles").upsert(
 					{
@@ -119,6 +114,7 @@ export default function Portal() {
 				"/app/pricing": "Tarifas y simulador",
 				"/app/services": "Servicios",
 				"/app/agent": "Agente",
+				"/app/integrations/whatsapp": "WhatsApp",
 				"/app/payments": "Métodos de pago",
 				"/companies": "Cambiar empresa",
 			}).map(([p, label]) => (
@@ -128,26 +124,49 @@ export default function Portal() {
 			))}
 		</div>
 	);
+	const shell = company && path && path !== "/companies";
+	const tracking = path?.startsWith("/tracking/");
 	return (
-		<main className="dg">
-			<header>
-				<a className="brand" href={base}>
-					<Route />
-					DuGo <small>by DuLabs</small>
-				</a>
-				{email ? (
-					<button
-						type="button"
-						className="alt"
-						onClick={() => void db?.auth.signOut({ scope: "local" })}
-					>
-						<LogOut size={16} />
-						Salir
-					</button>
-				) : (
-					<a href={base + "/login"}>Acceder</a>
-				)}
-			</header>
+		<main
+			className={
+				"dg " +
+				(tracking
+					? "tracking"
+					: shell
+						? company.role === "COURIER"
+							? "rider"
+							: "admin"
+						: "publicPage")
+			}
+		>
+			{shell ? (
+				<Shell
+					company={company}
+					path={path}
+					name={name}
+					place={[row?.settings.city, row?.settings.country]
+						.filter(Boolean)
+						.join(", ")}
+				/>
+			) : (
+				!tracking && (
+					<header>
+						<Logo />
+						{email ? (
+							<button
+								type="button"
+								className="alt"
+								onClick={() => void db?.auth.signOut({ scope: "local" })}
+							>
+								<LogOut size={16} />
+								Salir
+							</button>
+						) : (
+							<a href={`${base}/login`}>Acceder</a>
+						)}
+					</header>
+				)
+			)}
 			{notice && <section role="alert">{notice}</section>}
 			{!ready || path === null ? (
 				<section aria-busy="true">Cargando…</section>
@@ -194,74 +213,49 @@ export default function Portal() {
 						<button type="submit">Crear empresa</button>
 					</form>
 				</section>
+			) : mode && row ? (
+				<Setup
+					company={company}
+					row={row}
+					initial={
+						(
+							{
+								"/app/pricing": 4,
+								"/app/services": 5,
+								"/app/agent": 6,
+								"/app/settings": 2,
+								"/app/payments": 7,
+							} as Record<string, number>
+						)[path]
+					}
+				/>
+			) : path === "/app/more" ? (
+				<section>
+					<small>
+						{company.role} · {email}
+					</small>
+					<h1>{company.tenants.name}</h1>
+					{owner ? (
+						<>
+							{menu}
+							<button
+								type="button"
+								onClick={() => void db?.auth.signOut({ scope: "local" })}
+							>
+								Salir
+							</button>
+						</>
+					) : (
+						<p>Esta cuenta no tiene permisos de configuración.</p>
+					)}
+				</section>
+			) : path === "/app/integrations/whatsapp" && owner ? (
+				<LinkPhone company={company} />
+			) : path.startsWith("/app/conversations") &&
+				company.role !== "COURIER" ? (
+				<Inbox company={company} path={path} />
 			) : (
-				<>
-					{mode && row ? (
-						<Setup
-							company={company}
-							row={row}
-							initial={
-								(
-									{
-										"/app/pricing": 4,
-										"/app/services": 5,
-										"/app/agent": 6,
-										"/app/settings": 2,
-										"/app/payments": 7,
-									} as Record<string, number>
-								)[path]
-							}
-						/>
-					) : path === "/app/more" ? (
-						<section>
-							<small>
-								{company.role} · {email}
-							</small>
-							<h1>{company.tenants.name}</h1>
-							{owner ? (
-								menu
-							) : (
-								<p>Esta cuenta no tiene permisos de configuración.</p>
-							)}
-						</section>
-					) : path === "/app/conversations" ? (
-						<section>
-							<h1>Conversaciones</h1>
-							<p>
-								La bandeja requiere conectar el WhatsApp empresarial. El piloto
-								privado no comparte mensajes.
-							</p>
-						</section>
-					) : (
-						<Operations path={path} row={row} company={company} />
-					)}
-					{company.role === "COURIER" ? (
-						<nav>
-							<a href={base + "/courier"}>Inicio</a>
-							<a href={base + "/courier/deliveries"}>Servicios</a>
-							<a href={base + "/companies"}>Cuenta</a>
-						</nav>
-					) : (
-						!mode && (
-							<nav>
-								{[House, MessagesSquare, Package, Users, Menu].map(
-									(Icon, i) => (
-										<a
-											key={sections[i]}
-											href={base + "/app" + sections[i]}
-											aria-current={
-												path === "/app" + sections[i] ? "page" : undefined
-											}
-										>
-											<Icon size={20} />
-											{["Inicio", "Chats", "Domicilios", "Equipo", "Más"][i]}
-										</a>
-									),
-								)}
-							</nav>
-						)
-					)}
-				</>
+				<Operations name={name} path={path} row={row} company={company} />
 			)}
 		</main>
 	);

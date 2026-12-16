@@ -1,16 +1,17 @@
 import { useEffect, useState, useRef } from "react";
 import { db, base, go, type Company } from "./client";
 import { sim, type Settings } from "./Setup";
-import { Package, Wallet, Truck, Clock, ArrowRight } from "lucide-react";
+import { Dashboard, Rider, Active, Customer } from "./Views";
+import { Package, ArrowRight } from "lucide-react";
 import { transitions } from "./engine";
-type Driver = {
+export type Driver = {
 	id: string;
 	name: string;
 	available: boolean;
 	vehicle: string;
 	phone: string;
 };
-type Delivery = {
+export type Delivery = {
 	id: string;
 	code: number;
 	origin: string;
@@ -92,56 +93,21 @@ export function Tracking({ token }: { token: string }) {
 				{err || "Consultando…"}
 			</section>
 		);
-	const steps = Object.keys(labels).slice(0, 7);
-	return (
-		<section className="slim">
-			<small>
-				{info.company} · DG-{info.code}
-			</small>
-			<h1>{labels[info.state]}</h1>
-			<p>Actualizado {new Date(info.updated).toLocaleString("es-CO")}</p>
-			{steps.includes(info.state) && (
-				<progress
-					max={7}
-					value={steps.indexOf(info.state) + 1}
-					style={{ width: "100%", accentColor: "var(--ok)" }}
-				/>
-			)}
-			<div className="box">
-				<h2>{info.service}</h2>
-				{info.driver && <p>Domiciliario · {info.driver}</p>}
-				<small>Recogida</small>
-				<h3>{info.origin}</h3>
-				<p>↓</p>
-				<small>Entrega</small>
-				<h3>{info.destination}</h3>
-			</div>
-			<div className="box row">
-				<b>{money(info.price)}</b> Efectivo ·{" "}
-				{info.paid
-					? "Recaudado"
-					: info.state === "CANCELLED"
-						? "Cancelado"
-						: "Pendiente"}
-			</div>
-			{info.paid && (
-				<button type="button" onClick={() => window.print()}>
-					Imprimir comprobante
-				</button>
-			)}
-		</section>
-	);
+	return <Customer info={info} />;
 }
 export function Operations({
 	company,
 	row,
 	path,
+	name,
 }: {
+	name: string;
 	company: Company;
 	row: Settings | null;
 	path: string;
 }) {
-	const [jobs, set] = useState<Delivery[]>([]),
+	const [live, connected] = useState(false),
+		[jobs, set] = useState<Delivery[]>([]),
 		[team, drivers] = useState<Driver[]>([]),
 		[ready, done] = useState(false),
 		[notice, say] = useState(""),
@@ -185,14 +151,14 @@ export function Operations({
 		}
 		void refresh();
 		const channel = client
-			.channel("panel-" + tid)
+			.channel(`panel-${tid}`)
 			.on(
 				"postgres_changes",
 				{
 					event: "*",
 					schema: "public",
 					table: "deliveries",
-					filter: "tenant_id=eq." + tid,
+					filter: `tenant_id=eq.${tid}`,
 				},
 				refresh,
 			)
@@ -202,11 +168,11 @@ export function Operations({
 					event: "*",
 					schema: "public",
 					table: "couriers",
-					filter: "tenant_id=eq." + tid,
+					filter: `tenant_id=eq.${tid}`,
 				},
 				refresh,
 			)
-			.subscribe();
+			.subscribe((state) => connected(state === "SUBSCRIBED"));
 		const id = setInterval(refresh, 30000);
 		return () => {
 			live = false;
@@ -228,7 +194,7 @@ export function Operations({
 				);
 				return;
 			}
-			go(next === "detail" ? "/app/deliveries/" + r.data : next);
+			go(next === "detail" ? `/app/deliveries/${r.data}` : next);
 		} catch {
 			say(
 				"No se pudo verificar el resultado. Recarga antes de volver a intentar.",
@@ -259,9 +225,9 @@ export function Operations({
 			(j) => !["DELIVERED", "CANCELLED", "FAILED"].includes(j.state),
 		),
 		value = complete.reduce((s, j) => s + (courier ? j.earning : j.price), 0);
-	const match = jobs.find((j) => path.endsWith("/" + j.id));
+	const match = jobs.find((j) => path.endsWith(`/${j.id}`));
 	const newLink = (
-		<a className="btn" href={base + "/app/deliveries/new"}>
+		<a className="btn" href={`${base}/app/deliveries/new`}>
 			+ Nuevo domicilio
 		</a>
 	);
@@ -271,7 +237,7 @@ export function Operations({
 				<a
 					key={j.id}
 					className="box row"
-					href={base + root + "/deliveries/" + j.id}
+					href={`${base + root}/deliveries/${j.id}`}
 				>
 					<div>
 						<strong>
@@ -299,7 +265,81 @@ export function Operations({
 			</article>
 		);
 	}
+	function move(t: string, j: Delivery) {
+		if (
+			confirm(
+				t === "DELIVERED"
+					? "¿Entregaste el pedido y recibiste " +
+							money(j.price) +
+							" en efectivo?"
+					: `¿${action[t]}?`,
+			)
+		)
+			void run(
+				"dugo_move",
+				{ job: j.id, previous: j.state, target: t, paid: t === "DELIVERED" },
+				t === "PENDING_ASSIGNMENT" ? root : `${root}/deliveries/${j.id}`,
+			);
+	}
+	const stats = { jobs, team, complete, active, today, value, now };
 	function content() {
+		if (courier && my && match)
+			return (
+				<Active
+					j={match}
+					move={move}
+					allowed={transitions[match.state].filter(
+						(t) => !(t === "ACCEPTED" && Date.parse(match.offer_until) < now),
+					)}
+					busy={busy}
+				/>
+			);
+		if (courier && my)
+			return (
+				<Rider
+					stats={stats}
+					path={path}
+					move={move}
+					toggle={() =>
+						void run("dugo_available", { on_duty: !my.available }, root)
+					}
+					busy={busy}
+				/>
+			);
+		if (path === "/app/customers")
+			return (
+				<>
+					<h1>Clientes</h1>
+					<input
+						aria-label="Buscar cliente"
+						placeholder="Nombre o teléfono"
+						value={query}
+						onChange={(e) => search(e.target.value)}
+					/>
+					{cards(
+						jobs.filter((j) =>
+							[j.customers?.name, j.customers?.phone]
+								.join(" ")
+								.toLowerCase()
+								.includes(query.toLowerCase()),
+						),
+					)}
+				</>
+			);
+		if (path === "/app/reports")
+			return (
+				<>
+					<h1>Recaudos de hoy</h1>
+					<p>Entregas completadas · {complete.length}</p>
+					<h2>Valor bruto {money(value)}</h2>
+					<p>
+						Ganancias de domiciliarios ·{" "}
+						{money(complete.reduce((n, j) => n + j.earning, 0))}
+					</p>
+					{cards(complete)}
+				</>
+			);
+
 		if (path === "/app/couriers" && !courier)
 			return (
 				<>
@@ -358,7 +398,7 @@ export function Operations({
 						<div className="box">
 							Se requiere configurar servicios y efectivo con una cuenta
 							administradora.
-							<a className="btn" href={base + "/app/services"}>
+							<a className="btn" href={`${base}/app/services`}>
 								Configurar
 							</a>
 						</div>
@@ -574,7 +614,7 @@ export function Operations({
 													? "¿Entregaste el pedido y recibiste " +
 															money(j.price) +
 															" en efectivo?"
-													: "¿" + action[t] + "?",
+													: `¿${action[t]}?`,
 											)
 										)
 											void run(
@@ -596,7 +636,7 @@ export function Operations({
 					{j.delivery_links && (
 						<a
 							className="btn alt"
-							href={base + "/tracking/" + j.delivery_links.token}
+							href={`${base}/tracking/${j.delivery_links.token}`}
 						>
 							Ver enlace privado de seguimiento
 						</a>
@@ -657,60 +697,7 @@ export function Operations({
 				</>
 			);
 		return (
-			<>
-				<small>{company.tenants.name} · Hoy, Bogotá</small>
-				<div className="row">
-					<h1>{courier ? my?.name : "Operación"}</h1>
-					{courier && my ? (
-						<button
-							disabled={busy}
-							type="button"
-							onClick={() =>
-								void run("dugo_available", { on_duty: !my.available }, root)
-							}
-						>
-							{my.available ? "Marcar no disponible" : "Marcar disponible"}
-						</button>
-					) : (
-						!courier && newLink
-					)}
-				</div>
-				<div className="metrics">
-					{[today.length, complete.length, active.length, money(value)].map(
-						(n, i) => {
-							const Icon = [Package, Truck, Clock, Wallet][i];
-							return (
-								<article key={String(Icon.displayName)} className="box">
-									<Icon size={18} />
-									<small>
-										{
-											[
-												"Recibidos hoy",
-												"Entregados hoy",
-												"En curso",
-												courier ? "Ganado hoy" : "Valor bruto entregado",
-											][i]
-										}
-									</small>
-									<h2>{n}</h2>
-								</article>
-							);
-						},
-					)}
-				</div>
-				{!courier && (
-					<p>
-						{team.filter((d) => d.available).length} disponibles ·{" "}
-						{jobs.filter((j) => j.state === "PENDING_ASSIGNMENT").length} por
-						asignar · WhatsApp empresarial e IA sin activar
-					</p>
-				)}
-				<div className="row">
-					<h2>{courier ? "Mis servicios" : "Domicilios recientes"}</h2>
-					<a href={base + root + "/deliveries"}>Ver todos</a>
-				</div>
-				{cards(jobs.slice(0, 8))}
-			</>
+			<Dashboard stats={stats} name={name} company={company} live={live} />
 		);
 	}
 	return (

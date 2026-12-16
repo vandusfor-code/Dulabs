@@ -233,27 +233,1126 @@
 		color-scheme: dark;
 	}
 }
-.dg .metrics {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 10px;
-	margin: 20px 0;
+.dg {
+	--bg: #f9fafc;
+	--card: #fff;
+	--ink: #101116;
+	--mute: #545963;
+	--line: #e9e9ee;
+	--green: #0ca53a;
+	--ok: #006338;
+	--black: #15161a;
+	--radius: 13px;
+	--gap: 12px;
+	--shadow: 0 2px 6px #1720390b;
+	--hit: 44px;
+	--side: clamp(212px, 16.2vw, 262px);
+	--small: 12px;
+	--body: 14px;
+	--title: 21px;
+	--pad: 14px;
+	font:
+		var(--body) / 1.35 var(--font-geist-sans, Inter),
+		Arial,
+		sans-serif;
+	letter-spacing: -0.025em;
+	padding: env(safe-area-inset-top) var(--pad)
+		calc(86px + env(safe-area-inset-bottom));
 }
-.dg .metrics .box {
-	margin: 0;
-	padding: 14px;
+.dg * {
+	letter-spacing: inherit;
 }
-.dg .metrics small {
+.dg :is(button, .btn) {
+	font-size: 14px;
+	min-height: var(--hit);
+	font-weight: 600;
+}
+.dg :is(b, strong) {
+	font-weight: 660;
+}
+.dg h1,
+.dg h2 {
+	font-weight: 710;
+	letter-spacing: -0.042em;
+}
+.dg h1 {
+	font-size: var(--title);
+}
+.dg h2 {
+	font-size: 17px;
+}
+.dg small {
+	font-size: var(--small);
 	display: block;
-	margin-top: 10px;
+	color: var(--mute);
+}
+.dg a {
+	color: inherit;
+	text-decoration: none;
+}
+.dg a.btn:not(.alt) {
+	color: white;
+	background: var(--black);
+}
+.dg :is(.box, .panel, .picker, details) {
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+	border: 1px solid var(--line);
+	background: var(--card);
+}
+.dg .panel {
+	padding: var(--gap);
+	margin-bottom: var(--gap);
+}
+.dg .flexline,
+.dg .panelTitle,
+.dg .mark,
+.dg .picker,
+.dg .line,
+.dg .quick a,
+.dg .foot {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.dg .push {
+	margin-left: auto;
+}
+.dg .mark {
+	font-size: 21px;
+	font-weight: 820;
+	gap: 6px;
+	letter-spacing: -0.055em;
+	line-height: 1;
+}
+.dg .mark small {
+	font-size: 10px;
+	color: inherit;
+	font-weight: 500;
+	letter-spacing: -0.025em;
+	margin-top: 2px;
+}
+.dg .avatar,
+.dg i {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	border-radius: 50%;
+	height: 32px;
+	width: 32px;
+	background: #333745;
+	color: white;
+	font-weight: 600;
+}
+.dg .mobtop > .flexline {
+	height: 59px;
+	gap: 19px;
+}
+.dg .mobtop a:not(.avatar) {
+	display: flex;
+	align-items: center;
+	min-height: 44px;
+}
+.dg .picker {
+	padding: 6px 12px;
+	gap: 12px;
+	margin-bottom: 13px;
+}
+.dg .picker strong {
+	display: block;
+	font-size: 15px;
+	line-height: 1.2;
+}
+.dg .picker i {
+	background: var(--green);
+}
+.dg .picker svg:last-child:not(i svg) {
+	margin-left: auto;
+}
+.dg .hello {
+	margin: 14px 3px 10px;
+}
+.dg .hello h1 {
+	margin: 0 0 3px;
+	display: flex;
+	align-items: center;
+	gap: 5px;
+}
+.dg .hello small {
 	font-size: 13px;
 }
-.dg .metrics h2 {
-	margin: 6px 0;
+.dg .kpis {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+	margin-bottom: var(--gap);
+}
+.dg .stat {
+	display: flex;
+	gap: 10px;
+	font-size: 12px;
+	margin: 0;
+	align-items: flex-start;
+	line-height: 1.17;
+	padding: 10px;
+}
+.dg .stat i,
+.dg .badge.DELIVERED {
+	background: #e7f9ec;
+	color: #078334;
+}
+.dg .stat:nth-child(3) i,
+.dg .stat:nth-child(5) i,
+.dg .badge {
+	background: #fff2e1;
+	color: #a85400;
+}
+.dg .stat b {
+	font-size: clamp(19px, 5.7vw, 24px);
+	letter-spacing: -0.045em;
+	display: block;
+	margin: 1px 0 3px;
+	white-space: nowrap;
+}
+.dg .stat small {
+	font-size: 11px;
+}
+.dg .panelTitle {
+	font-size: 15px;
+	font-weight: 690;
+	letter-spacing: -0.035em;
+	gap: 8px;
+	margin-bottom: 10px;
+}
+.dg .panelTitle > a {
+	font-size: 12px;
+	font-weight: 590;
+	letter-spacing: -0.015em;
+}
+.dg .badge {
+	display: inline-flex;
+	gap: 4px;
+	align-items: center;
+	border-radius: 30px;
+	font-size: 10px;
+	padding: 3px 7px;
+	white-space: nowrap;
+	letter-spacing: -0.02em;
+	font-weight: 600;
+}
+.dg .badge.ASSIGNED {
+	background: #e6f2ff;
+	color: #19589b;
+}
+.dg .badge.CANCELLED,
+.dg .badge.FAILED {
+	background: #ffe8e6;
+	color: #903028;
+}
+.dg .mapEmpty,
+.dg .empty {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	gap: 4px;
+	min-height: 116px;
+	border-radius: 10px;
+	background: #f1f3f5;
+	color: #60656c;
+	text-align: center;
+	font-size: 13px;
+}
+.dg .line {
+	font-size: 12px;
+	gap: 7px;
+	padding: 7px 0;
+}
+.dg .line + .entry {
+	border-top: 1px solid var(--line);
+}
+.dg .line i {
+	background: var(--bg);
+	color: var(--ink);
+	border-radius: 10px;
+}
+.dg .line > div {
+	flex: 1;
+}
+.dg .line small {
+	font-size: 10px;
+	margin-top: 2px;
+}
+.dg .recent {
+	padding-bottom: 6px;
+}
+.dg .recent .panelTitle {
+	margin-bottom: 5px;
+}
+.dg .btn.green {
+	background: #006338;
+	font-size: 16px;
+	min-height: 46px;
+}
+.dg nav.dock {
+	box-shadow: 0 -2px 10px #17181a06;
+	padding-top: 5px;
+}
+.dg nav.dock a {
+	font-size: 10.5px;
+	letter-spacing: -0.025em;
+	min-height: 48px;
+	position: relative;
+}
+.dg nav.dock a[aria-current] {
+	color: #005431;
+	font-weight: 700;
+}
+.dg nav.dock a[aria-current]::after {
+	content: "";
+	position: absolute;
+	bottom: -6px;
+	width: 40px;
+	height: 3px;
+	border-radius: 5px;
+	background: currentColor;
+}
+.dg .rail,
+.dg .desk,
+.dg .stat:nth-child(5),
+.dg .line.desk,
+.dg .line .desk {
+	display: none;
+}
+.dg .flat {
+	padding: 0;
+	background: transparent;
+	color: inherit;
+}
+.dg .riderList,
+.dg .riderHome,
+.dg .activeJob,
+.dg .customer {
+	max-width: 510px;
+	margin: auto;
+}
+.dg .riderList {
+	padding-top: 25px;
+}
+.dg .riderList h1 {
+	margin: 0;
+	font-size: 24px;
+}
+.dg .segments {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 2px;
+	background: #efeff1;
+	border-radius: 11px;
+	margin: 15px 0 20px;
+}
+.dg .segments button {
+	padding: 6px;
+	background: transparent;
+	color: inherit;
+}
+.dg .segments b {
+	background: #8882;
+	border-radius: 50%;
+	padding: 3px 7px;
+	font-size: 12px;
+}
+.dg .segments [aria-pressed="true"],
+.dg .offer button,
+.dg .commit {
+	background: #202023;
+	color: #fff;
+}
+.dg .offer {
+	padding: 16px;
+	margin-bottom: 16px;
+}
+.dg .offer .pay {
+	margin: 9px 0;
+	font-size: 16px;
+}
+.dg .offer .pay b {
 	font-size: 21px;
 }
-@media (min-width: 760px) {
-	.dg .metrics {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+.dg .offer .pay small {
+	font-size: 11px;
+}
+.dg .offer :is(.btn, button) {
+	width: 68%;
+}
+.dg .offer small svg {
+	display: inline;
+}
+.dg .stops {
+	margin: 7px 0 14px;
+}
+.dg .stops > .flexline {
+	padding: 6px 0;
+	position: relative;
+}
+.dg .stops .flexline:first-child:after {
+	position: absolute;
+	content: "";
+	top: calc(50% + 8px);
+	height: calc(100% - 16px);
+	left: 7px;
+	width: 1px;
+	background: var(--line);
+}
+.dg .stops button {
+	margin-left: auto;
+	padding: 4px;
+	background: none;
+	color: inherit;
+}
+.dg .riderHead,
+.dg .darkBar,
+.dg .mapEmpty.night {
+	background: #202124;
+	color: white;
+}
+.dg .riderHead {
+	padding: 28px 20px 68px;
+	margin: 0 calc(-1 * var(--pad));
+	background-color: #1b1c20;
+}
+.dg .riderHead em {
+	font-size: 29px;
+	font-weight: 820;
+	letter-spacing: -0.06em;
+}
+.dg .tag {
+	border-radius: 30px;
+	background: #ffffff13;
+	padding: 4px 10px;
+	font-size: 12px;
+}
+.dg .person .avatar {
+	width: 61px;
+	height: 61px;
+	font-size: 21px;
+	background: #e3e5e7;
+	color: #30343b;
+}
+.dg .riderHead .person {
+	margin-top: 30px;
+	gap: 15px;
+	font-size: 18px;
+}
+.dg .riderHead small,
+.dg .darkBar small,
+.dg .night small {
+	color: #ddd;
+	font-size: 13px;
+}
+.dg .duty {
+	position: relative;
+	margin-top: -47px;
+	min-height: 77px;
+	padding: 18px;
+}
+.dg .duty i,
+.dg .counts i,
+.dg .address i {
+	background: #bfbfc2;
+	width: 11px;
+	height: 11px;
+}
+.dg .duty i.on,
+.dg .switch[aria-checked="true"],
+.dg .address i {
+	background: #32ad40;
+}
+.dg .duty strong {
+	font-size: 17px;
+}
+.dg .switch {
+	min-height: 29px;
+	width: 51px;
+	padding: 3px;
+	background: #94969b;
+	border-radius: 22px;
+	justify-content: flex-start;
+}
+.dg .switch span {
+	width: 23px;
+	height: 23px;
+	background: white;
+	border-radius: 50%;
+}
+.dg .switch[aria-checked="true"] {
+	justify-content: flex-end;
+}
+.dg .today {
+	padding: 19px;
+}
+.dg .today h2 {
+	margin-top: 0;
+}
+.dg .triples {
+	display: grid;
+	grid-template-columns: 1fr 1.4fr 1fr;
+	text-align: center;
+	margin: 17px 0 25px;
+	font-size: 12px;
+}
+.dg .triples > div + div {
+	border-left: 1px solid var(--line);
+}
+.dg .triples b {
+	display: block;
+	font-size: 19px;
+	margin-bottom: 6px;
+}
+.dg .triples svg {
+	display: inline;
+}
+.dg .today > .flexline {
+	min-height: 53px;
+	border-top: 1px solid var(--line);
+	gap: 16px;
+}
+.dg .darkBar {
+	min-height: 78px;
+	padding: 13px 16px 23px;
+	justify-content: space-between;
+	text-align: center;
+	font-weight: 650;
+}
+.dg .darkBar button {
+	background: #ffffff1c;
+	color: white;
+	border-radius: 28px;
+	padding: 7px 10px;
+	min-height: 35px;
+	font-size: 13px;
+	gap: 5px;
+}
+.dg .activeJob,
+.dg .customer {
+	width: calc(100% + 2 * var(--pad));
+	margin-inline: calc(-1 * var(--pad));
+}
+.dg .mapEmpty.night {
+	background: #333438;
+	min-height: 201px;
+	border-radius: 0;
+	color: #d5d6db;
+}
+.dg .sheet {
+	padding: 22px 16px;
+	background: var(--card);
+	margin-top: -19px;
+	position: relative;
+	border-radius: 22px 22px 0 0;
+	min-height: calc(100dvh - 260px);
+}
+.dg .sheet h1 {
+	font-size: 19px;
+	margin: 0 0 3px;
+}
+.dg .steps {
+	display: flex;
+	justify-content: space-between;
+	position: relative;
+	margin: 22px 0;
+	gap: 0;
+}
+.dg .steps > div {
+	flex: 1;
+	text-align: center;
+	position: relative;
+	font-size: 11px;
+}
+.dg .steps i {
+	display: flex;
+	width: 19px;
+	height: 19px;
+	background: #d6d7da;
+	color: white;
+	position: relative;
+	z-index: 1;
+	margin: 0 auto 9px;
+}
+.dg .steps > div + div:before {
+	content: "";
+	background: #d6d7da;
+	position: absolute;
+	top: 8px;
+	left: -50%;
+	width: 100%;
+	height: 3px;
+}
+.dg .steps .reached i,
+.dg .steps > div.reached:before {
+	background: var(--green);
+}
+.dg .sheet details {
+	text-align: center;
+	box-shadow: none;
+	background: var(--bg);
+	padding: 12px;
+}
+.dg .sheet summary {
+	list-style: none;
+}
+.dg .sheet summary svg {
+	display: inline;
+}
+.dg .directions {
+	justify-content: center;
+	min-height: 44px;
+}
+.dg .commit {
+	width: 100%;
+	position: relative;
+	min-height: 50px;
+	margin-top: 24px;
+}
+.dg .commit svg {
+	position: absolute;
+	left: 3px;
+	background: #e7e7ea;
+	color: #111;
+	padding: 10px;
+	border-radius: 8px;
+	width: 52px;
+	height: 44px;
+}
+.dg .activeJob .flat {
+	width: 100%;
+}
+.dg.tracking {
+	padding-bottom: 0;
+}
+.dg .customer .sheet {
+	border-radius: 14px 14px 0 0;
+	padding: 17px 12px;
+}
+.dg .customer .sheet h1 {
+	font-size: 17px;
+}
+.dg .customer .badge {
+	font-size: 11px;
+}
+.dg .customer .mapEmpty {
+	min-height: 150px;
+}
+.dg .customer .person {
+	margin: 12px 0;
+	padding: 0 4px;
+	gap: 6px;
+}
+.dg .customer .avatar {
+	width: 45px;
+	height: 45px;
+	font-size: 15px;
+}
+.dg .customer .person button {
+	padding: 5px 8px;
+	min-height: 32px;
+	font-size: 11px;
+	gap: 4px;
+	border-radius: 20px;
+}
+.dg .customer .person button:last-child {
+	color: var(--ok);
+}
+.dg .customer h2 {
+	margin: 0 0 13px;
+	font-size: 15px;
+}
+.dg .address {
+	display: grid;
+	align-items: center;
+	grid-template-columns: 16px 67px 1fr;
+	gap: 7px;
+	padding: 11px 4px;
+	border-bottom: 1px solid var(--line);
+	margin-bottom: 4px;
+}
+@media (min-width: 510px) {
+	.dg .customer,
+	.dg .activeJob {
+		margin: auto;
+	}
+	.dg .riderHead {
+		border-radius: 0 0 18px 18px;
+		margin-inline: 0;
+	}
+	.dg .duty {
+		margin-inline: 12px;
 	}
 }
+@media (min-width: 960px) {
+	.dg.admin {
+		padding: 14px 18px 30px calc(var(--side) + 18px);
+	}
+	.dg.admin section:not(.slim) {
+		max-width: none;
+	}
+	.dg.admin .mobile,
+	.dg.admin .mobtop,
+	.dg.admin nav.dock {
+		display: none;
+	}
+	.dg .desk,
+	.dg .stat:nth-child(5) {
+		display: flex;
+	}
+	.dg .columns > .desk {
+		display: block;
+	}
+	.dg .rail {
+		display: flex;
+		flex-direction: column;
+		position: fixed;
+		top: 0;
+		bottom: 0;
+		left: 0;
+		width: var(--side);
+		background: #0f1216;
+		color: #fff;
+		padding: 20px 10px;
+		overflow: auto;
+		gap: 2px;
+	}
+	.dg .rail > .mark {
+		margin: 0 10px 20px;
+		font-size: 25px;
+	}
+	.dg .rail .picker {
+		background: #202328;
+		border-color: #282b30;
+		padding: 11px 8px;
+		margin: 0 0 20px;
+		gap: 7px;
+	}
+	.dg .rail .picker strong {
+		font-size: 14px;
+	}
+	.dg .rail small {
+		color: #dadcdf;
+	}
+	.dg .rail > a:not(.mark, .picker),
+	.dg .foot {
+		padding: 11px 16px;
+		display: flex;
+		gap: 15px;
+		align-items: center;
+		border-radius: 9px;
+	}
+	.dg .rail > a:hover,
+	.dg .foot {
+		background: #23272c;
+	}
+	.dg .rail > a[aria-current] {
+		background: #103b31;
+	}
+	.dg .rail > a:nth-child(12) {
+		border-top: 1px solid #ffffff25;
+		margin-top: 12px;
+		padding-top: 17px;
+	}
+	.dg .foot {
+		margin-top: auto;
+		padding: 5px 12px;
+	}
+	.dg .foot button {
+		margin-left: auto;
+		color: white;
+		background: transparent;
+		padding: 4px;
+	}
+	.dg .hello {
+		margin: 0 4px 17px;
+	}
+	.dg .hello h1 {
+		font-size: 24px;
+	}
+	.dg .hello > .desk > a:not(.avatar) {
+		font-size: 12px;
+		padding: 9px 12px;
+		border: 1px solid var(--line);
+		border-radius: 9px;
+		background: var(--card);
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+	.dg .kpis {
+		grid-template-columns: repeat(5, 1fr);
+		gap: 11px;
+	}
+	.dg .stat {
+		padding: 15px;
+		min-height: 93px;
+		gap: 11px;
+	}
+	.dg .stat i {
+		width: 40px;
+		height: 40px;
+	}
+	.dg .stat b {
+		font-size: 23px;
+		margin: 5px 0;
+	}
+	.dg .columns {
+		display: grid;
+		grid-template-columns: minmax(0, 2.45fr) minmax(280px, 1fr);
+		gap: 12px;
+	}
+	.dg .columns .panel {
+		padding: 16px;
+	}
+	.dg .panelTitle {
+		font-size: 17px;
+		margin-bottom: 16px;
+	}
+	.dg .maprow {
+		display: grid;
+		grid-template-columns: 2.9fr 1fr;
+		gap: 14px;
+	}
+	.dg .maprow .mapEmpty {
+		height: 214px;
+	}
+	.dg .counts {
+		flex-direction: column;
+		justify-content: space-evenly;
+		border-left: 1px solid var(--line);
+		padding-left: 12px;
+	}
+	.dg .counts i {
+		height: 9px;
+		width: 9px;
+	}
+	.dg .counts > .flexline:nth-child(2) i {
+		background: var(--green);
+	}
+	.dg .counts > .flexline:nth-child(3) i {
+		background: #f1a319;
+	}
+	.dg .counts a {
+		font-size: 12px;
+		min-height: 36px;
+		padding: 7px;
+	}
+	.dg .tabs {
+		gap: 5px;
+		margin-left: 7px;
+	}
+	.dg .tabs button {
+		border-radius: 7px;
+		padding: 5px 10px;
+		font-size: 11px;
+		min-height: 30px;
+		background: var(--bg);
+		color: var(--ink);
+		font-weight: 500;
+	}
+	.dg .tabs [aria-pressed="true"] {
+		background: var(--ink);
+		color: var(--card);
+	}
+	.dg .line,
+	.dg .line.desk {
+		display: grid;
+		grid-template-columns: 1fr 1.2fr 1.5fr 1.9fr 1.05fr 1fr 0.35fr;
+		min-height: 44px;
+		font-size: 12px;
+	}
+	.dg .line > span:not(.badge) {
+		display: block;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		overflow: hidden;
+	}
+	.dg .line.desk {
+		font-size: 11px;
+		color: var(--mute);
+	}
+	.dg .line .badge {
+		justify-self: start;
+	}
+	.dg .line:hover {
+		background: var(--bg);
+	}
+	.dg .recent {
+		min-height: 300px;
+	}
+	.dg .chatRow {
+		display: grid;
+		padding: 12px 6px;
+		border-bottom: 1px solid var(--line);
+	}
+	.dg .chatRow small {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.dg .empty {
+		min-height: 265px;
+		background: transparent;
+	}
+	.dg .quick {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 8px;
+	}
+	.dg .quick a {
+		border: 1px solid var(--line);
+		border-radius: 10px;
+		font-size: 12px;
+		min-height: 54px;
+		padding: 10px;
+		font-weight: 560;
+	}
+	.dg.rider {
+		padding: 0 var(--pad) 90px;
+	}
+	.dg.rider nav.dock {
+		top: auto;
+		right: 0;
+		width: min(100%, 510px);
+		margin: auto;
+		flex-direction: row;
+		padding: 10px;
+		justify-content: space-evenly;
+		align-items: center;
+	}
+	.dg.rider nav.dock a {
+		flex-direction: column;
+		padding: 0;
+	}
+}
+@media (min-width: 960px) and (max-width: 1230px) {
+	.dg .columns {
+		grid-template-columns: 1fr;
+	}
+	.dg .stat {
+		padding: 9px;
+		gap: 5px;
+	}
+	.dg .stat i {
+		width: 25px;
+		height: 25px;
+	}
+	.dg .stat b {
+		font-size: 18px;
+	}
+	.dg .columns > .desk {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 10px;
+	}
+}
+@media (prefers-color-scheme: dark) {
+	.dg {
+		--bg: #121316;
+		--card: #202227;
+		--ink: #f4f5f6;
+		--mute: #bfc3cb;
+		--line: #383b43;
+		--ok: #7ae59c;
+	}
+	.dg .mapEmpty,
+	.dg .segments {
+		background: #30333a;
+		color: #e5e8eb;
+	}
+	.dg .btn.green {
+		color: #fff;
+	}
+	.dg nav.dock a[aria-current] {
+		color: #86e7aa;
+	}
+}
+
+.dg .rail a[aria-current="page"] {
+	background: #11382e;
+}
+.dg .riderList .offer .pay {
+	margin-top: 13px;
+}
+.dg .riderList .offer .stops {
+	margin-bottom: 19px;
+}
+.dg .riderList .offer .flexline small {
+	border-radius: 24px;
+	background: var(--bg);
+	padding: 5px 8px;
+}
+.dg .customer .sheet {
+	min-height: calc(100dvh - 59px);
+}
+.dg .customer .sheet .steps {
+	margin: 24px 0;
+}
+.dg .customer .sheet .person {
+	padding: 6px 0;
+}
+.dg .customer .sheet > .panel {
+	padding: 15px;
+}
+.dg .customer .address {
+	font-size: 14px;
+	padding-block: 13px;
+}
+.dg.rider:has(.activeJob) nav {
+	display: none;
+}
+.dg.rider:has(.activeJob) {
+	padding-bottom: env(safe-area-inset-bottom);
+}
+.dg .sheet .commit {
+	margin-top: 14px;
+}
+.dg .mark,
+.dg .picker,
+.dg .rail a,
+.dg .dock a,
+.dg button,
+.dg .btn {
+	touch-action: manipulation;
+}
+.dg .kpis .stat b {
+	font-size: clamp(19px, 5.65vw, 23px);
+}
+.dg .rail .foot svg:first-child {
+	color: #ffd053;
+}
+.dg .dashboard .recent .entry > span.desk svg {
+	display: inline;
+	vertical-align: middle;
+	margin-right: 6px;
+}
+.dg .dashboard .recent .entry > span.desk i {
+	height: 23px;
+	width: 23px;
+	font-size: 10px;
+	margin-right: 6px;
+	background: #eaedf2;
+	color: #30333a;
+}
+@media (max-width: 959px) {
+	.dg .recent .entry:nth-of-type(n + 4) {
+		display: none;
+	}
+	.dg .recent .entry {
+		min-height: 44px;
+		padding: 5px 0;
+	}
+	.dg .recent {
+		padding-top: 10px;
+	}
+	.dg .dashboard .stat {
+		padding-block: 8px;
+	}
+	.dg .dashboard .stat i {
+		height: 35px;
+		width: 35px;
+	}
+	.dg .dashboard .mapEmpty {
+		min-height: clamp(99px, 28vw, 136px);
+	}
+	.dg .dashboard .panelTitle {
+		min-height: 19px;
+	}
+	.dg .dashboard .panelTitle:has(+ .maprow) {
+		margin-bottom: 7px;
+	}
+	.dg .dashboard .panel {
+		margin-bottom: 10px;
+	}
+	.dg .dashboard .stat {
+		margin-bottom: 0;
+	}
+	.dg .dashboard .kpis {
+		margin-bottom: 10px;
+	}
+	.dg .customer .mapEmpty {
+		min-height: clamp(145px, 39vw, 190px);
+	}
+	.dg .dashboard .hello {
+		margin: 11px 2px;
+	}
+	.dg .btn.green {
+		min-height: 44px;
+	}
+	.dg .mobtop .picker {
+		margin-bottom: 9px;
+	}
+	.dg .mobtop .flexline {
+		height: 55px;
+	}
+}
+@media (min-width: 960px) {
+	.dg .recent .line > span.desk {
+		display: block;
+	}
+	.dg .recent .line {
+		grid-template-columns: 0.85fr 1.38fr 1.43fr 1.7fr 1fr 0.93fr 0.3fr;
+	}
+	.dg .hello > .desk > a:first-child svg {
+		color: var(--green);
+	}
+	.dg .hello > .desk > a:nth-child(2) svg {
+		color: #417494;
+	}
+	.dg .columns .recent .line.desk {
+		min-height: 33px;
+	}
+	.dg .riderList {
+		padding-top: 18px;
+	}
+}
+@media (max-width: 380px) {
+	.dg .dashboard .stat {
+		gap: 6px;
+		padding: 8px;
+	}
+	.dg .dashboard .stat i {
+		height: 29px;
+		width: 29px;
+	}
+	.dg .customer .person button {
+		padding-inline: 5px;
+	}
+	.dg .dashboard .line .badge {
+		font-size: 9px;
+		padding-inline: 4px;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.dg .switch,
+	.dg .btn,
+	.dg a {
+		transition: background-color 0.16s ease;
+	}
+	.dg button:active {
+		transform: translateY(1px);
+	}
+}
+.dg.admin .dashboard a.btn.green{background:#006239;color:white}
+.dg .dashboard .stat i svg{stroke-width:2.35}
+.dg .dashboard .badge{font-variant-numeric:tabular-nums}
+.dg .sheet .flexline .badge{flex-shrink:0}
+.dg .dashboard .recent .entry small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dg .dashboard .recent .entry>strong{white-space:nowrap}
+.dg .riderHome .today>.flexline{min-height:56px}
+.dg .riderHome .person small{font-size:14px}
+.dg .riderList .offer .flexline b{font-weight:700}
+.dg.rider nav.dock a[aria-current]{color:var(--ink)}
+.dg.rider nav.dock a[aria-current]::after{display:none}
+.dg .customer .person button[disabled]{opacity:.67}
+.dg .customer .person button[disabled]:last-child{border-color:#acd9b9}
+@media(max-width:959px){.dg.admin .dashboard .kpis{margin-bottom:11px}.dg.admin .dashboard .hello h1{font-size:22px}.dg.admin .dashboard .recent .line{min-height:46px}}
+@media(max-width:390px) and (max-height:815px){.dg.admin .dashboard .mapEmpty{min-height:85px}.dg.admin .dashboard .recent .line{min-height:41px}}
+@media(prefers-color-scheme:dark){.dg .badge.DELIVERED{background:#143f2a;color:#95e6af}.dg .stat i{background:#173f2a;color:#95e6af}.dg .stat:nth-child(3) i,.dg .stat:nth-child(5) i{color:#ffc879;background:#48331a}}

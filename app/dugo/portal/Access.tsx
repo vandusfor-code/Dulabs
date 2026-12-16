@@ -17,10 +17,10 @@ export function Landing() {
 				domicilios en un solo lugar.
 			</p>
 			<div className="row" style={{ justifyContent: "start" }}>
-				<a className="btn" href={base + "/register"}>
+				<a className="btn" href={`${base}/register`}>
 					Crear cuenta <ArrowRight size={17} />
 				</a>
-				<a className="btn alt" href={base + "/login"}>
+				<a className="btn alt" href={`${base}/login`}>
 					Iniciar sesión
 				</a>
 			</div>
@@ -102,7 +102,7 @@ export function Access({ path }: { path: string }) {
 					email,
 					password,
 					options: {
-						emailRedirectTo: redirectTo + "/onboarding",
+						emailRedirectTo: `${redirectTo}/onboarding`,
 						data: {
 							given_name: text("name"),
 							family_name: text("last"),
@@ -119,7 +119,7 @@ export function Access({ path }: { path: string }) {
 					);
 			} else if (forgot) {
 				const { error } = await db.auth.resetPasswordForEmail(email, {
-					redirectTo: redirectTo + "/reset-password",
+					redirectTo: `${redirectTo}/reset-password`,
 				});
 				if (error) throw error;
 				set("Si existe una cuenta, recibirás un enlace por correo.");
@@ -148,25 +148,22 @@ export function Access({ path }: { path: string }) {
 					void send(new FormData(e.currentTarget));
 				}}
 			>
-				{register && (
-					<>
-						{Object.entries({
-							name: "Nombre",
-							last: "Apellidos",
-							phone: "Teléfono",
-						}).map(([name, label]) => (
-							<label key={name}>
-								{label}
-								<input
-									required
-									name={name}
-									maxLength={90}
-									type={name === "phone" ? "tel" : "text"}
-								/>
-							</label>
-						))}
-					</>
-				)}
+				{register &&
+					Object.entries({
+						name: "Nombre",
+						last: "Apellidos",
+						phone: "Teléfono",
+					}).map(([name, label]) => (
+						<label key={name}>
+							{label}
+							<input
+								required
+								name={name}
+								maxLength={90}
+								type={name === "phone" ? "tel" : "text"}
+							/>
+						</label>
+					))}
 				{!reset && (
 					<label>
 						Correo
@@ -219,7 +216,7 @@ export function Access({ path }: { path: string }) {
 					{register || forgot ? "Iniciar sesión" : "Crear cuenta"}
 				</a>
 				{!register && !forgot && (
-					<a href={base + "/forgot-password"}>Olvidé mi contraseña</a>
+					<a href={`${base}/forgot-password`}>Olvidé mi contraseña</a>
 				)}
 			</form>
 		</section>

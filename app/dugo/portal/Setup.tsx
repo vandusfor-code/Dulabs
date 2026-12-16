@@ -176,7 +176,7 @@ export function Setup({
 			bitmap.close();
 			const { data, error } = await db.storage
 				.from("dugo-private")
-				.upload(company.tenant_id + "/logos/" + crypto.randomUUID(), file);
+				.upload(`${company.tenant_id}/logos/${crypto.randomUUID()}`, file);
 			if (error) throw error;
 			change("logo", data.path);
 		} catch (e) {
@@ -299,17 +299,14 @@ export function Setup({
 				)}
 				{step === 8 && (
 					<>
-						<p>
-							El piloto QR es independiente. No vincula el número a esta empresa
-							todavía.
-						</p>
+						<p>Vincula una cuenta de prueba independiente para esta empresa.</p>
 						<a
 							className="btn alt"
-							href="https://www.dulabs.co/dugo"
+							href="/dugo/portal/app/integrations/whatsapp"
 							target="_blank"
 							rel="noreferrer"
 						>
-							Abrir piloto privado
+							Vincular WhatsApp
 						</a>
 					</>
 				)}
