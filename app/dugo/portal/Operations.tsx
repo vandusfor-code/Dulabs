@@ -1,3 +1,5 @@
+import { CashReport } from "./CashReport";
+import { Incidents } from "./Incidents";
 import { useEffect, useState, useRef } from "react";
 import { db, base, go, type Company } from "./client";
 import { sim, type Settings } from "./Setup";
@@ -39,7 +41,7 @@ const labels: Record<string, string> = {
 	PICKED_UP: "Recogido",
 	IN_TRANSIT: "En camino a entregar",
 	DELIVERED: "Entregado",
-	FAILED: "Incidencia",
+	FAILED: "Entrega fallida",
 	CANCELLED: "Cancelado",
 };
 const action: Record<string, string> = {
@@ -49,7 +51,7 @@ const action: Record<string, string> = {
 	PICKED_UP: "Confirmar recogida",
 	IN_TRANSIT: "Iniciar entrega",
 	DELIVERED: "Confirmar entrega y efectivo",
-	FAILED: "Reportar incidencia",
+	FAILED: "Marcar entrega fallida y terminar el servicio",
 	CANCELLED: "Cancelar domicilio",
 };
 const money = (v: number) =>
@@ -115,6 +117,7 @@ export function Operations({
 		[query, search] = useState(""),
 		[filter, select] = useState(""),
 		[km, meters] = useState(""),
+		[confirmed, confirmPrice] = useState(false),
 		[price, amount] = useState("");
 	const [now, tick] = useState(() => Date.now());
 	const request = useRef(""),
@@ -286,6 +289,7 @@ export function Operations({
 		if (courier && my && match)
 			return (
 				<Active
+					company={tid}
 					j={match}
 					move={move}
 					allowed={transitions[match.state].filter(
@@ -327,19 +331,7 @@ export function Operations({
 				</>
 			);
 		if (path === "/app/reports")
-			return (
-				<>
-					<h1>Recaudos de hoy</h1>
-					<p>Entregas completadas · {complete.length}</p>
-					<h2>Valor bruto {money(value)}</h2>
-					<p>
-						Ganancias de domiciliarios ·{" "}
-						{money(complete.reduce((n, j) => n + j.earning, 0))}
-					</p>
-					{cards(complete)}
-				</>
-			);
-
+			return <CashReport company={company} jobs={jobs} cards={cards} />;
 		if (path === "/app/couriers" && !courier)
 			return (
 				<>
@@ -405,8 +397,25 @@ export function Operations({
 					) : (
 						<form
 							className="box"
+							onChange={(e) => {
+								const field = e.target;
+								if (
+									!(
+										field instanceof HTMLInputElement ||
+										field instanceof HTMLSelectElement
+									) ||
+									field.type === "checkbox"
+								)
+									return;
+								confirmPrice(false);
+								if (["origin", "destination", "service"].includes(field.name)) {
+									meters("");
+									amount("");
+								}
+							}}
 							onSubmit={(e) => {
 								e.preventDefault();
+								if (!confirmed || busy) return;
 								request.current ||= crypto.randomUUID();
 								void run(
 									"dugo_order",
@@ -449,14 +458,20 @@ export function Operations({
 									min={0}
 									step={0.001}
 									value={km}
-									onChange={(e) => meters(e.target.value)}
+									onChange={(e) => {
+										meters(e.target.value);
+										amount("");
+									}}
 								/>
 							</label>
 							{quote && !quote.manual ? (
 								<button
 									className="alt"
 									type="button"
-									onClick={() => amount(String(quote.total))}
+									onClick={() => {
+										confirmPrice(false);
+										amount(String(quote.total));
+									}}
 								>
 									Usar cálculo de {money(quote.total)}
 								</button>
@@ -486,7 +501,12 @@ export function Operations({
 								/>
 							</label>
 							<label className="row">
-								<input type="checkbox" required />
+								<input
+									type="checkbox"
+									required
+									checked={confirmed}
+									onChange={(e) => confirmPrice(e.target.checked)}
+								/>
 								Cliente confirmó el valor y el pago en efectivo
 							</label>
 							<button disabled={busy} type="submit">
@@ -641,6 +661,7 @@ export function Operations({
 							Ver enlace privado de seguimiento
 						</a>
 					)}
+					<Incidents company={tid} job={j} key={j.id} />
 					{j.delivery_events
 						?.sort((a, b) => a.at.localeCompare(b.at))
 						.map((e) => (
@@ -707,4 +728,3 @@ export function Operations({
 		</section>
 	);
 }
-

@@ -1,3 +1,5 @@
+import { z } from "zod";
+import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import { db, base, type Company } from "./client";
 const decode = (s: string) => Uint8Array.from(atob(s), (v) => v.charCodeAt(0));
@@ -12,23 +14,33 @@ export function LinkPhone({ company }: { company: Company }) {
 		const client = db;
 		if (!client) return;
 		let live = true;
+		let seq = 0;
+		let expiry: ReturnType<typeof setTimeout> | undefined;
 		const refresh = async () => {
+			const turn = ++seq;
 			const { data, error } = await client
 				.from("whatsapp_sessions")
 				.select("state,number,qr,command,updated_at,lease_until")
 				.eq("tenant_id", tid)
 				.maybeSingle();
-			if (!live) return;
+			if (!live || turn !== seq) return;
 			if (error) {
-				say("No se pudo consultar la sesión");
+				show("");
+				status("No se pudo consultar la sesión");
 				return;
 			}
 			if (!data) {
+				show("");
 				status("Sin vincular");
 				return;
 			}
+			clearTimeout(expiry);
+			const deadline = Math.min(
+				Date.parse(data.updated_at) + 60000,
+				Date.parse(data.lease_until),
+			);
 			const expired =
-				!data.lease_until || Date.parse(data.lease_until) < Date.now();
+				!data.lease_until || !(Date.parse(data.lease_until) > Date.now());
 			status(
 				data.command
 					? "Solicitud en espera"
@@ -38,16 +50,24 @@ export function LinkPhone({ company }: { company: Company }) {
 						: (
 								{
 									CONNECTED: `Conectado · ${data.number}`,
-									DISCONNECTED: "Desconectado",
-									LOGGED_OUT: "Sesión cerrada",
+									DISCONNECTED:
+										"Conexión interrumpida. Comprueba internet y solicita otro QR.",
+									LOGGED_OUT: "Sesión cerrada. Vuelve a vincular el teléfono.",
 									CONNECTING: "Conectando",
 									QR_REQUIRED: "Escanea el QR",
 									RECONNECTING: "Reconectando",
+									ERROR:
+										"No se pudo iniciar WhatsApp. Comprueba la conexión del equipo y solicita otro QR.",
 								} as Record<string, string>
 							)[data.state] || "Revisar conexión",
 			);
+			if (data.state === "QR_REQUIRED" && !expired && !(deadline > Date.now()))
+				status("QR vencido. Solicita otro código.");
 			if (
 				expired ||
+				data.command ||
+				data.state !== "QR_REQUIRED" ||
+				!(deadline > Date.now()) ||
 				!data.qr ||
 				!key.current ||
 				Date.now() - Date.parse(data.updated_at) > 60000
@@ -78,7 +98,18 @@ export function LinkPhone({ company }: { company: Company }) {
 						ct,
 					),
 				);
-				if (live && result.startsWith("data:image/png;base64,")) show(result);
+				if (
+					live &&
+					turn === seq &&
+					deadline > Date.now() &&
+					result.startsWith("data:image/png;base64,")
+				) {
+					show(result);
+					expiry = setTimeout(() => {
+						show("");
+						status("QR vencido. Solicita otro código.");
+					}, deadline - Date.now());
+				}
 			} catch {
 				show("");
 				status("Solicita otro QR en este dispositivo");
@@ -88,6 +119,7 @@ export function LinkPhone({ company }: { company: Company }) {
 		const timer = setInterval(refresh, 4500);
 		return () => {
 			live = false;
+			clearTimeout(expiry);
 			clearInterval(timer);
 		};
 	}, [tid]);
@@ -135,7 +167,8 @@ export function LinkPhone({ company }: { company: Company }) {
 			<article className="box">
 				<h2 role="status">{state}</h2>
 				{image && (
-					<img
+					<Image
+						unoptimized
 						width={370}
 						height={370}
 						style={{ width: "100%", maxWidth: 370, margin: "auto" }}
@@ -174,9 +207,85 @@ export function LinkPhone({ company }: { company: Company }) {
 		</section>
 	);
 }
+const attachmentSchema = z.object({
+	kind: z.enum(["audio", "image", "location"]),
+	latitude: z.number().nullable(),
+	longitude: z.number().nullable(),
+	object_key: z.string().nullable(),
+});
+type Attachment = z.infer<typeof attachmentSchema>;
+function AttachmentView({ file }: { file: Attachment }) {
+	const [link, setLink] = useState("");
+	const [failed, setFailed] = useState(false);
+	async function open() {
+		if (!db || !file.object_key) return;
+		const result = await db.storage
+			.from("dugo-chat")
+			.createSignedUrl(file.object_key, 120);
+		setFailed(Boolean(result.error));
+		setLink(result.data?.signedUrl || "");
+	}
+	if (file.kind === "location")
+		return (
+			<p>
+				Latitud {file.latitude} · Longitud {file.longitude}
+			</p>
+		);
+	return (
+		<div>
+			{link &&
+				(file.kind === "audio" ? (
+					<a className="btn alt" rel="noreferrer" target="_blank" href={link}>
+						Abrir reproductor de audio
+					</a>
+				) : (
+					<Image
+						unoptimized
+						alt="Imagen recibida en la conversación"
+						width={320}
+						height={240}
+						style={{ maxWidth: "100%", height: "auto" }}
+						src={link}
+						onError={() => {
+							setFailed(true);
+							setLink("");
+						}}
+					/>
+				))}
+			{failed && (
+				<p role="alert">
+					No se pudo abrir el archivo. Solicita un enlace nuevo.
+				</p>
+			)}
+			<button type="button" className="alt" onClick={() => void open()}>
+				{link
+					? "Renovar enlace"
+					: file.kind === "audio"
+						? "Escuchar nota de voz"
+						: "Ver imagen"}
+			</button>
+		</div>
+	);
+}
 type Chat = { id: string; jid: string };
-type Message = { id: string; source: string; body: string; status: string };
+const messageSchema = z.object({
+	id: z.string().uuid(),
+	status: z.string(),
+	source: z.string(),
+	body: z.string(),
+	message_attachments: z
+		.union([
+			attachmentSchema,
+			z
+				.array(attachmentSchema)
+				.max(1)
+				.transform((items) => items[0] ?? null),
+		])
+		.nullable(),
+});
+type Message = z.infer<typeof messageSchema>;
 export function Inbox({ company, path }: { company: Company; path: string }) {
+	const [kind, filter] = useState("all");
 	const [chats, list] = useState<Chat[]>([]),
 		[messages, set] = useState<Message[]>([]),
 		[query, search] = useState(""),
@@ -207,7 +316,9 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 			if (id) {
 				const r = await client
 					.from("messages")
-					.select("id,source,body,status")
+					.select(
+						"id,source,body,status,message_attachments(kind,object_key,latitude,longitude)",
+					)
 					.eq("tenant_id", tid)
 					.eq("conversation_id", id)
 					.order("created_at", { ascending: false })
@@ -216,7 +327,15 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 					say("No se pudo cargar el historial");
 					return;
 				}
-				if (live) set(r.data.reverse());
+				if (!live) return;
+				const parsed = z.array(messageSchema).safeParse(r.data);
+				if (!parsed.success) {
+					say(
+						"No se pudieron validar los mensajes. Vuelve a cargar la conversación.",
+					);
+					return;
+				}
+				set(parsed.data.reverse());
 			}
 		};
 		void read();
@@ -241,7 +360,7 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 		};
 	}, [tid, id]);
 	async function reply() {
-		if (!db || !id || busy) return;
+		if (!db || !id || busy || !text.trim()) return;
 		lock(true);
 		nonce.current ||= crypto.randomUUID();
 		try {
@@ -275,8 +394,21 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 						value={query}
 						onChange={(e) => search(e.target.value)}
 					/>
+					<select
+						aria-label="Tipo de contacto"
+						value={kind}
+						onChange={(e) => filter(e.target.value)}
+					>
+						<option value="all">Todos los contactos</option>
+						<option value="s.whatsapp.net">Teléfono</option>
+						<option value="lid">Identificador LID</option>
+					</select>
 					{chats
-						.filter((c) => c.jid.includes(query))
+						.filter(
+							(c) =>
+								c.jid.includes(query.trim()) &&
+								(kind === "all" || c.jid.endsWith(`@${kind}`)),
+						)
 						.map((c) => (
 							<a
 								key={c.id}
@@ -311,9 +443,27 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 										: m.source === "operator"
 											? "Operador"
 											: "Agente"}{" "}
-									· {m.status}
+									·{" "}
+									{(
+										{
+											queued: "En cola",
+											sending: "En proceso",
+											sent: "Enviado",
+											failed: "Falló",
+											received: "Recibido",
+											downloading: "Descargando archivo",
+											unavailable:
+												"Adjunto no disponible. Pide al cliente reenviarlo.",
+											blocked: "Bloqueado por seguridad",
+											uncertain:
+												"Envío sin confirmar. Revisa WhatsApp antes de repetir.",
+										} as Record<string, string>
+									)[m.status] || m.status}
 								</small>
 								<div>{m.body}</div>
+								{m.message_attachments && (
+									<AttachmentView file={m.message_attachments} />
+								)}
 							</div>
 						))}
 						<form
@@ -325,6 +475,7 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 							<label>
 								Responder
 								<textarea
+									disabled={busy}
 									maxLength={2000}
 									required
 									value={text}

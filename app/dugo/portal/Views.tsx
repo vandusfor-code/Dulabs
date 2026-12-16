@@ -1,3 +1,4 @@
+import { Incidents } from "./Incidents";
 import { InstallApp } from "./InstallApp";
 import { useEffect, useState } from "react";
 import {
@@ -232,7 +233,7 @@ function short(s: string) {
 				ASSIGNED: "Asignado",
 				PENDING_ASSIGNMENT: "Por asignar",
 				CANCELLED: "Cancelado",
-				FAILED: "Incidencia",
+				FAILED: "Entrega fallida",
 			} as Record<string, string>
 		)[s] || "En curso"
 	);
@@ -873,11 +874,13 @@ export function Rider({
 	);
 }
 export function Active({
+	company,
 	j,
 	move,
 	busy,
 	allowed,
 }: {
+	company: string;
 	j: Delivery;
 	move: Action;
 	busy: boolean;
@@ -900,7 +903,7 @@ export function Active({
 		IN_TRANSIT: "En camino a entregar",
 		DELIVERED: "Entregado",
 		CANCELLED: "Cancelado",
-		FAILED: "Incidencia",
+		FAILED: "Entrega fallida",
 	};
 	const actions: Record<string, string> = {
 		ACCEPTED: "Aceptar",
@@ -988,13 +991,15 @@ export function Active({
 						Rechazar solicitud
 					</button>
 				)}
+				<Incidents company={company} job={j} rider key={j.id} />
 				{allowed.includes("FAILED") && (
 					<button
 						className="flat"
 						type="button"
+						disabled={busy}
 						onClick={() => move("FAILED", j)}
 					>
-						Reportar incidencia
+						Marcar entrega fallida
 					</button>
 				)}
 			</article>

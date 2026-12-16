@@ -79,7 +79,7 @@ export default function Portal() {
 			}
 			done(true);
 		}
-		void init().catch((e) => say(fail(e)));
+		void init().catch((e) => say(fail(e) || "No se pudo iniciar el portal."));
 		const { data } = client.auth.onAuthStateChange((event) => {
 			if (event === "SIGNED_OUT") go("/login");
 		});
@@ -117,6 +117,7 @@ export default function Portal() {
 				"/app/agent": "Agente",
 				"/app/integrations/whatsapp": "WhatsApp",
 				"/app/payments": "Métodos de pago",
+				"/app/reports": "Caja diaria",
 				"/companies": "Cambiar empresa",
 			}).map(([p, label]) => (
 				<a key={p} className="btn alt" href={base + p}>
@@ -169,7 +170,13 @@ export default function Portal() {
 				)
 			)}
 			{notice && <section role="alert">{notice}</section>}
-			{!ready || path === null ? (
+			{!ready && notice ? (
+				<section>
+					<button type="button" onClick={() => location.reload()}>
+						Reintentar
+					</button>
+				</section>
+			) : !ready || path === null ? (
 				<section aria-busy="true">Cargando…</section>
 			) : !path ? (
 				<Landing />
