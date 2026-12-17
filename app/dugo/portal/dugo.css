@@ -1103,3 +1103,204 @@ body:has(.dg) {
 		content: url("/dugo/portal/branding/dugo-black.svg");
 	}
 }
+
+.dg:has(.duAccess) {
+	background: #080809;
+	color: #fff;
+	padding: 0;
+}
+.dg:has(.duAccess) > header {
+	display: none;
+}
+.dg section.duAccess {
+	padding: 0;
+	min-height: 100svh;
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+	max-width: none;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+}
+.dg .duBanner {
+	width: 100%;
+	min-height: clamp(182px, 30svh, 300px);
+	position: relative;
+	display: grid;
+	align-content: center;
+	justify-items: center;
+	gap: 16px;
+	padding: 24px 0 75px;
+	background: radial-gradient(ellipse at 50% 35%, #191a18, transparent 70%);
+}
+.dg .duBanner img.duBrand {
+	width: clamp(210px, 59vw, 310px);
+	height: auto;
+}
+.dg .duBanner span {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	font-size: 10px;
+	letter-spacing: 1.6px;
+	text-transform: uppercase;
+	color: #ddd;
+}
+.duBanner i {
+	width: 5px;
+	height: 5px;
+	background: #caff00;
+	border-radius: 50%;
+}
+.duBanner svg {
+	position: absolute;
+	bottom: 0;
+	width: 100%;
+	height: 42%;
+	filter: drop-shadow(0 -7px 13px #bbff0066);
+	mask-image: linear-gradient(#000 54%, transparent);
+}
+.dg .duEntry {
+	width: min(100%, 472px);
+	padding: 6px 25px calc(24px + env(safe-area-inset-bottom));
+	color: white;
+}
+.dg .duEntry h1 {
+	font-size: clamp(29px, 8vw, 36px);
+	line-height: 1.14;
+	letter-spacing: -1.35px;
+	font-weight: 720;
+	color: white;
+	margin: 0;
+}
+.dg .duEntry > p {
+	font-size: 15px;
+	color: #aaaab0;
+	margin: 8px 0 26px;
+}
+.dg .duForm {
+	display: grid;
+	gap: 18px;
+}
+.dg .duForm label {
+	color: #ececef;
+	font-weight: 550;
+	font-size: 14px;
+	display: grid;
+	gap: 9px;
+}
+.dg .duForm .duField,
+.dg .duForm label > input:not([type="checkbox"]) {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	background: #19191b;
+	border: 1px solid #343438;
+	border-radius: 17px;
+	padding: 0 16px;
+	color: #aaaab1;
+	height: 55px;
+}
+.dg .duForm .duField:focus-within {
+	border-color: #c5fa04;
+	box-shadow: 0 0 0 3px #c5fa0415;
+}
+.dg .duForm .duField > input,
+.dg .duForm label > input:not([type="checkbox"]) {
+	color: white;
+	color-scheme: dark;
+	font-size: 16px;
+	font-weight: 400;
+}
+.dg .duForm .duField > input {
+	border: 0;
+	outline: none;
+	background: none;
+	padding: 0;
+	flex: 1;
+	min-width: 0;
+	box-shadow: none;
+}
+.dg .duField > button {
+	width: 44px;
+	min-height: 44px;
+	padding: 0;
+	background: none;
+	color: #bbb;
+	margin-right: -10px;
+}
+.dg .duForm .duForgot {
+	justify-self: end;
+	color: #ddd;
+	font-size: 14px;
+	margin-top: -6px;
+	text-decoration: none;
+}
+.dg .duForm button[type="submit"] {
+	display: flex;
+	justify-content: center;
+	gap: 12px;
+	background: linear-gradient(105deg, #d3ff13, #b5f400);
+	border-radius: 17px;
+	color: #080809;
+	min-height: 56px;
+	font-size: 17px;
+	font-weight: 730;
+	box-shadow: 0 6px 30px #bdff0012;
+	margin: 4px 0;
+}
+.dg .duJoin {
+	font-size: 15px;
+	text-align: center;
+	color: #bfbfc4;
+}
+.dg .duJoin a {
+	color: #c8ff06;
+	font-weight: 650;
+	text-decoration: none;
+}
+.dg .duEntry .installApp {
+	margin: 24px auto 0;
+	background: none;
+	color: #c6c6cb;
+	font-size: 14px;
+	display: flex;
+	justify-content: center;
+	gap: 8px;
+	border: none;
+}
+.dg .duForm label:has(input[type="checkbox"]) {
+	display: flex;
+}
+.dg .duForm details {
+	background: #202022;
+	color: white;
+}
+@media (min-width: 900px) {
+	.dg section.duAccess {
+		display: grid;
+		grid-template-columns: 1.1fr 1fr;
+		max-width: 1440px;
+	}
+	.dg .duEntry {
+		justify-self: center;
+		padding: 52px 34px;
+	}
+	.dg .duBanner {
+		height: 100%;
+		background: radial-gradient(ellipse at center, #1a1d14, transparent 65%);
+		mask-image: linear-gradient(90deg, black 74%, transparent);
+	}
+	.dg .duBanner svg {
+		height: 30%;
+		bottom: 12%;
+	}
+	.dg .duBanner img.duBrand {
+		width: min(33vw, 460px);
+	}
+	.dg .duBanner span {
+		font-size: 12px;
+		letter-spacing: 3px;
+	}
+}
