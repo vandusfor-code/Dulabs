@@ -56,7 +56,7 @@ export function Landing() {
 				].map(([Icon, title, body]) => {
 					const I = Icon as typeof Truck;
 					return (
-						<article className="duForm" key={String(title)}>
+						<article className="box" key={String(title)}>
 							<I />
 							<h2>{String(title)}</h2>
 							<p>{String(body)}</p>
@@ -206,7 +206,7 @@ export function Access({ path }: { path: string }) {
 					<p role="alert">Tu sesión terminó. Vuelve a iniciar sesión.</p>
 				)}
 				<form
-					className="box"
+					className="duForm"
 					onSubmit={(e) => {
 						e.preventDefault();
 						void send(new FormData(e.currentTarget));
