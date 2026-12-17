@@ -1,7 +1,8 @@
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
-import { db, type Company } from "./client";
+import { type Company, db } from "./client";
 import type { Delivery } from "./Operations";
+
 const total = z.number().int().nonnegative().safe();
 const schema = z.object({
 	date: z.string(),
@@ -106,7 +107,7 @@ export function CashReport({
 		setTimeout(() => URL.revokeObjectURL(url), 1000);
 	}
 	return (
-		<section className="slim">
+		<section className="slim finance">
 			<h1>Caja diaria</h1>
 			<label>
 				Fecha de recaudo · Bogotá
@@ -127,7 +128,7 @@ export function CashReport({
 			) : null}
 			{report && day === report.date && (
 				<>
-					<article className="box">
+					<article className="box balance" key={day}>
 						<small>Efectivo registrado · COP</small>
 						<h2>{cop(report.cash)}</h2>
 						<p>Recaudos · {report.count}</p>
@@ -144,6 +145,7 @@ export function CashReport({
 							Descargar resumen CSV
 						</button>
 					</article>
+					<h2>Movimientos</h2>
 					{report.count === 0 ? (
 						<p>Sin recaudos en esta fecha.</p>
 					) : (

@@ -1,0 +1,366 @@
+@font-face {
+	font-family: GeistDu;
+	src: url("/dugo/portal/geist-latin.woff2") format("woff2");
+	font-weight: 100 900;
+	font-display: swap;
+}
+:is(.duRide, .dg) {
+	--ink: #101010;
+	--night: #1c1c1c;
+	--paper: #fff;
+	--surface: #f4f4f5;
+	--subtle: #71717a;
+	--muted: #52525b;
+	--edge: #e8e8ec;
+	--lime: #b5ef00;
+	--bright: #d4fc26;
+	--lime-fill: linear-gradient(110deg, var(--bright), var(--lime));
+	--red: #ac2334;
+	--amber: #864707;
+	--success: #14532d;
+	--line: #dddde2;
+	--pad: clamp(14px, 4.35vw, 23px);
+	--gap: 14px;
+	--unit: 8px;
+	--rad: 22px;
+	--round: 32px;
+	--hit: 46px;
+	--icon: 22px;
+	--shadow: 0 6px 22px #1314250c, 0 1px 4px #13142506;
+	--micro: 140ms;
+	--motion: 230ms;
+	--sheet: 340ms;
+	--ease: cubic-bezier(0.18, 0.82, 0.27, 1);
+	--layer-dock: 8;
+	--layer-sheet: 5;
+	--layer-toast: 15;
+	--safe: env(safe-area-inset-bottom, 0px);
+	--top: env(safe-area-inset-top, 0px);
+	--hero: clamp(39px, 10.9vw, 52px);
+	--title: clamp(24px, 6.75vw, 31px);
+	--h: 20px;
+	--body: 16px;
+	--label: 14px;
+	--tiny: 12px;
+	font:
+		500 var(--body) / 1.35 GeistDu,
+		Inter,
+		Arial,
+		sans-serif;
+	color: var(--ink);
+	letter-spacing: -0.025em;
+	background: var(--paper);
+}
+.duRide {
+	position: relative;
+	isolation: isolate;
+	max-width: 570px;
+	height: 100dvh;
+	margin: auto;
+	overflow: hidden;
+	color-scheme: light;
+}
+.duRide * {
+	box-sizing: border-box;
+	min-width: 0;
+	-webkit-tap-highlight-color: transparent;
+}
+.duRide :where(a, button, summary) {
+	cursor: pointer;
+	color: inherit;
+	text-decoration: none;
+	touch-action: manipulation;
+	transition:
+		transform var(--micro),
+		opacity var(--micro),
+		background-color var(--motion);
+}
+.duRide :where(button) {
+	border: 0;
+	background: none;
+	padding: 0;
+	font: inherit;
+	letter-spacing: inherit;
+}
+.duRide :where(button, a, summary):focus-visible {
+	outline: 3px solid #4284df;
+	outline-offset: 2px;
+}
+.duRide :where(a, button):active {
+	transform: scale(0.976);
+}
+.duRide :where(button:disabled) {
+	opacity: 0.54;
+	cursor: not-allowed;
+}
+.duRide :where(h1, h2, h3, p) {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+.duRide :where(h1, h2, h3, b, strong) {
+	letter-spacing: -0.045em;
+	line-height: 1.15;
+	font-weight: 710;
+}
+.duRide :where(h1) {
+	font-size: var(--title);
+}
+.duRide :where(h2) {
+	font-size: var(--h);
+}
+.duRide :where(small) {
+	font-size: var(--label);
+	color: var(--muted);
+	display: block;
+	font-weight: 450;
+	margin-top: 3px;
+}
+.duRide svg {
+	flex: none;
+	stroke-width: 2.05;
+}
+.duRide .digits {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.duRide .rFlex {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+.duRide .rPush {
+	margin-left: auto;
+}
+.duRide .rButton,
+.duRide .rSoft,
+.duRide .installApp,
+.duRide dialog button,
+.duRide .incidentLog button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 9px;
+	background: var(--lime-fill);
+	font-size: 18px;
+	color: var(--ink);
+	font-weight: 690;
+	min-height: 54px;
+	width: 100%;
+	border-radius: 18px;
+	border: 0;
+	letter-spacing: -0.035em;
+	padding: 10px;
+}
+.duRide .rSoft,
+.duRide .incidentLog .alt {
+	background: var(--surface);
+	font-weight: 600;
+}
+.duRide .rIcon {
+	width: var(--hit);
+	height: var(--hit);
+	display: inline-grid;
+	place-items: center;
+	flex: none;
+	border-radius: 50%;
+	background: var(--surface);
+	color: var(--ink);
+}
+.duRide .rPanel {
+	padding: var(--pad);
+	border-radius: var(--rad);
+	background: var(--surface);
+}
+.duRide .rPage {
+	height: 100%;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scroll-padding-bottom: calc(90px + var(--safe));
+	padding-bottom: calc(94px + var(--safe));
+	animation: rIn var(--motion) var(--ease) both;
+}
+.duRide .rMain {
+	padding: calc(var(--top) + var(--pad)) var(--pad) var(--pad);
+	display: grid;
+	gap: var(--gap);
+}
+.duRide .rTop {
+	display: grid;
+	grid-template-columns: 46px 1fr 46px;
+	align-items: center;
+	text-align: center;
+	gap: 6px;
+}
+.duRide .rTop h1 {
+	font-size: 19px;
+}
+.duRide .rTop button {
+	box-shadow: var(--shadow);
+}
+.duRide .rDock {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	z-index: var(--layer-dock);
+	background: #fffffff7;
+	border-top: 1px solid #1111;
+	box-shadow: 0 -7px 24px #15162506;
+	padding: 7px 6px calc(9px + var(--safe));
+	backdrop-filter: blur(15px);
+}
+.duRide .rDock button {
+	display: grid;
+	justify-items: center;
+	gap: 3px;
+	font-size: 13px;
+	color: #37373e;
+	min-height: 57px;
+	align-content: center;
+}
+.duRide .rDock span {
+	border-radius: 13px;
+	display: grid;
+	place-items: center;
+	width: 46px;
+	height: 35px;
+	transition: background var(--motion);
+}
+.duRide .rDock [aria-current] {
+	font-weight: 670;
+	color: var(--ink);
+}
+.duRide .rDock [aria-current] span {
+	background: var(--lime-fill);
+	animation: rPop var(--motion) var(--ease);
+}
+.duRide .rDock [aria-current] .lucide-house {
+	fill: var(--ink);
+}
+.duRide .rToast {
+	position: absolute;
+	top: calc(12px + var(--top));
+	left: 4%;
+	width: 92%;
+	z-index: var(--layer-toast);
+	box-shadow: var(--shadow);
+	background: #222;
+	color: white;
+	border-radius: 18px;
+	display: flex;
+	align-items: center;
+	padding: 10px 14px;
+	gap: 9px;
+	font-size: var(--label);
+	animation: rIn var(--motion) var(--ease);
+}
+.duRide .rToast svg {
+	color: var(--lime);
+}
+.duRide .rToast[role="alert"] {
+	background: #fff1e9;
+	color: #8f3211;
+}
+.duRide .rToast button {
+	min-height: 40px;
+	margin-left: auto;
+	font-weight: 700;
+}
+.duRide .rEmpty {
+	padding: 20px;
+	color: var(--muted);
+	border: 1px dashed var(--line);
+	border-radius: var(--rad);
+	font-size: var(--label);
+}
+.duRide .rMenu {
+	display: grid;
+	gap: 12px;
+}
+.duRide .rMenu :is(a, button, label) {
+	min-height: var(--hit);
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	text-align: left;
+}
+.duRide .rMenu input {
+	margin-left: auto;
+	accent-color: #507000;
+}
+.duRide .rMenu input[type="checkbox"] {
+	width: 23px;
+	height: 23px;
+}
+.duRide .rMenu input[type="range"] {
+	width: 46%;
+}
+.duRide .rMenu .rSoft {
+	text-align: center;
+}
+.duRide dialog {
+	margin: auto;
+	padding: 24px;
+	border-radius: var(--rad);
+	max-width: 90%;
+	border: 0;
+	color: var(--ink);
+	background: white;
+}
+.duRide dialog::backdrop {
+	background: #0007;
+}
+.duRide dialog p {
+	margin: 14px 0;
+}
+.duRide .rLoad {
+	margin: var(--pad);
+	background: #eee;
+	border-radius: var(--rad);
+	height: 85px;
+	animation: rPulse 1.3s infinite alternate;
+}
+.duRide .rLoad:first-child {
+	height: 38dvh;
+	background: #181818;
+}
+body:has(.duRide) {
+	background: #e9eaed;
+	overscroll-behavior: none;
+}
+@keyframes rIn {
+	from {
+		opacity: 0.15;
+		transform: translate3d(7px, 5px, 0);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+@keyframes rPop {
+	from {
+		transform: scale(0.92);
+		opacity: 0.35;
+	}
+	to {
+		transform: scale(1);
+		opacity: 1;
+	}
+}
+@keyframes rPulse {
+	to {
+		opacity: 0.67;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.duRide *,
+	.duRide *::before,
+	.duRide *::after {
+		animation: none !important;
+		transition: none !important;
+		scroll-behavior: auto !important;
+	}
+}

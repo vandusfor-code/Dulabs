@@ -23,7 +23,11 @@ export function InstallApp() {
 			event.preventDefault();
 			pending.current = event as InstallEvent;
 		};
-		if (standalone.matches || (navigator as Navigator & { standalone?: boolean }).standalone) return;
+		if (
+			standalone.matches ||
+			(navigator as Navigator & { standalone?: boolean }).standalone
+		)
+			return;
 		const frame = requestAnimationFrame(() => setHidden(false));
 		window.addEventListener("beforeinstallprompt", ready);
 		window.addEventListener("appinstalled", installed);
@@ -45,13 +49,16 @@ export function InstallApp() {
 				// El navegador puede invalidar la solicitud al cambiar de pestaña.
 			}
 		}
-		const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+		const ios =
+			/iPhone|iPad|iPod/.test(navigator.userAgent) ||
 			(navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-		setGuide(ios
-			? "Abre DuGo en Safari, toca Compartir y elige Agregar a inicio. Activa Abrir como app si aparece y toca Agregar."
-			: /Android/i.test(navigator.userAgent)
-				? "Abre DuGo en Chrome. Toca el menú ⋮ y elige Agregar a la pantalla principal. Selecciona Instalar o Crear acceso directo."
-				: "En Chrome o Edge, busca el ícono de instalación en la barra de direcciones o la opción Instalar en el menú del navegador. En Safari para Mac, usa Archivo → Añadir al Dock.");
+		setGuide(
+			ios
+				? "Abre DuGo en Safari, toca Compartir y elige Agregar a inicio. Activa Abrir como app si aparece y toca Agregar."
+				: /Android/i.test(navigator.userAgent)
+					? "Abre DuGo en Chrome. Toca el menú ⋮ y elige Agregar a la pantalla principal. Selecciona Instalar o Crear acceso directo."
+					: "En Chrome o Edge, busca el ícono de instalación en la barra de direcciones o la opción Instalar en el menú del navegador. En Safari para Mac, usa Archivo → Añadir al Dock.",
+		);
 		help.current?.showModal();
 	}
 
@@ -64,7 +71,9 @@ export function InstallApp() {
 			<dialog className="installHelp" ref={help} aria-label="Instalar DuGo">
 				<h2>Instalar DuGo</h2>
 				<p>{guide}</p>
-				<button type="button" onClick={() => help.current?.close()}>Entendido</button>
+				<button type="button" onClick={() => help.current?.close()}>
+					Entendido
+				</button>
 			</dialog>
 		</>
 	);

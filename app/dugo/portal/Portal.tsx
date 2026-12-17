@@ -1,14 +1,24 @@
 "use client";
-import { InstallApp } from "./InstallApp";
-import { useEffect, useState } from "react";
 import { LogOut } from "lucide-react";
-import { db, go, base, type Company, fail } from "./client";
-import { Logo, Shell } from "./Views";
-import { LinkPhone, Inbox } from "./Inbox";
-import { Operations, Tracking } from "./Operations";
+import { useEffect, useState } from "react";
 import { Access, Landing } from "./Access";
-import { Setup, type Settings } from "./Setup";
+import { base, type Company, db, fail, go } from "./client";
+import { Inbox, LinkPhone } from "./Inbox";
+import { InstallApp } from "./InstallApp";
+import { Launch, Loading } from "./Kit";
+import { Operations, Tracking } from "./Operations";
+import { type Settings, Setup } from "./Setup";
+import { Staff } from "./Signals";
+import { Logo, Shell } from "./Views";
 export default function Portal() {
+	return (
+		<>
+			<Launch />
+			<PortalBody />
+		</>
+	);
+}
+function PortalBody() {
 	const [name, setName] = useState(""),
 		[path, route] = useState<string | null>(null),
 		[email, identify] = useState(""),
@@ -38,7 +48,7 @@ export default function Portal() {
 				error,
 			} = await client.auth.getUser();
 			if (!user || error) {
-				go("/login");
+				go("/login?expired=1");
 				return;
 			}
 			identify(user.email || "");
@@ -101,6 +111,7 @@ export default function Portal() {
 	const mode =
 		path === "/onboarding" ||
 		[
+			"/app/coverage",
 			"/app/pricing",
 			"/app/services",
 			"/app/agent",
@@ -108,8 +119,9 @@ export default function Portal() {
 			"/app/payments",
 		].includes(path || "");
 	const menu = (
-		<div className="grid">
+		<div className="menuList">
 			{Object.entries({
+				"/app/coverage": "Horario y cobertura",
 				"/onboarding": "Continuar configuración",
 				"/app/settings": "Empresa",
 				"/app/pricing": "Tarifas y simulador",
@@ -118,7 +130,6 @@ export default function Portal() {
 				"/app/integrations/whatsapp": "WhatsApp",
 				"/app/payments": "Métodos de pago",
 				"/app/reports": "Caja diaria",
-				"/companies": "Cambiar empresa",
 			}).map(([p, label]) => (
 				<a key={p} className="btn alt" href={base + p}>
 					{label}
@@ -126,8 +137,11 @@ export default function Portal() {
 			))}
 		</div>
 	);
-	const shell = company && path && path !== "/companies";
+	const shell =
+		company && path && path !== "/companies" && path !== "/superadmin";
 	const tracking = path?.startsWith("/tracking/");
+	if (shell && company?.role === "COURIER" && path && ready && !tracking)
+		return <Operations company={company} name={name} path={path} row={row} />;
 	return (
 		<main
 			className={
@@ -177,7 +191,9 @@ export default function Portal() {
 					</button>
 				</section>
 			) : !ready || path === null ? (
-				<section aria-busy="true">Cargando…</section>
+				<section aria-busy="true">
+					<Loading />
+				</section>
 			) : !path ? (
 				<Landing />
 			) : [
@@ -191,6 +207,8 @@ export default function Portal() {
 				<section>Falta configurar Supabase.</section>
 			) : path.startsWith("/tracking/") ? (
 				<Tracking token={path.split("/")[2]} />
+			) : path === "/superadmin" ? (
+				<Staff company={company} />
 			) : !company || path === "/companies" ? (
 				<section className="slim">
 					<h1>Tus empresas</h1>
@@ -221,6 +239,38 @@ export default function Portal() {
 						<button type="submit">Crear empresa</button>
 					</form>
 				</section>
+			) : path === "/app/alerts" ? null : path === "/app/profile" ? (
+				<section className="slim">
+					<h1>Mi cuenta</h1>
+					<article className="box">
+						<h2>{name}</h2>
+						{email}
+						<small>
+							{company.tenants.name} · {company.role}
+						</small>
+						<a className="btn alt" href={`${base}/companies`}>
+							Cambiar empresa
+						</a>
+						<a className="btn alt" href={`${base}/forgot-password`}>
+							Recuperar contraseña
+						</a>
+						<InstallApp />
+						<button
+							type="button"
+							onClick={() => void db?.auth.signOut({ scope: "local" })}
+						>
+							Cerrar sesión
+						</button>
+					</article>
+				</section>
+			) : (mode || path === "/app/integrations/whatsapp") && !owner ? (
+				<section>
+					<h1>Acceso denegado</h1>
+					<p>Requiere permisos de administración.</p>
+					<a className="btn" href={`${base}/app`}>
+						Ir a inicio
+					</a>
+				</section>
 			) : mode && row ? (
 				<Setup
 					company={company}
@@ -228,6 +278,7 @@ export default function Portal() {
 					initial={
 						(
 							{
+								"/app/coverage": 3,
 								"/app/pricing": 4,
 								"/app/services": 5,
 								"/app/agent": 6,
@@ -242,7 +293,19 @@ export default function Portal() {
 					<small>
 						{company.role} · {email}
 					</small>
-					<h1>{company.tenants.name}</h1>
+					<h1>Ajustes</h1>
+					<div className="menuList">
+						{Object.entries({
+							"/app/profile": "Cuenta y seguridad",
+							"/app/customers": "Clientes",
+							"/app/alerts": "Notificaciones y sonidos",
+							"/companies": "Cambiar empresa",
+						}).map(([p, l]) => (
+							<a key={p} href={base + p}>
+								{l}
+							</a>
+						))}
+					</div>
 					<InstallApp />
 					{owner ? (
 						<>

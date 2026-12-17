@@ -1,7 +1,10 @@
-import { z } from "zod";
 import Image from "next/image";
-import { useState, useEffect, useRef } from "react";
-import { db, base, type Company } from "./client";
+import { useEffect, useRef, useState } from "react";
+import { z } from "zod";
+import { base, type Company, db } from "./client";
+import { Avatar, ask, Empty } from "./Kit";
+import { remote, saveReceipts, useReceipts } from "./Receipts";
+
 const decode = (s: string) => Uint8Array.from(atob(s), (v) => v.charCodeAt(0));
 export function LinkPhone({ company }: { company: Company }) {
 	const [state, status] = useState("Consultando…"),
@@ -127,7 +130,7 @@ export function LinkPhone({ company }: { company: Company }) {
 		if (!db || busy) return;
 		if (
 			op === "disconnect" &&
-			!confirm("¿Desvincular el número de esta empresa?")
+			!(await ask("¿Desvincular el número de esta empresa?"))
 		)
 			return;
 		lock(true);
@@ -267,7 +270,13 @@ function AttachmentView({ file }: { file: Attachment }) {
 		</div>
 	);
 }
-type Chat = { id: string; jid: string };
+type Chat = {
+	id: string;
+	jid: string;
+	updated_at: string;
+	human: boolean;
+	messages: { body: string; source: string; created_at: string }[];
+};
 const messageSchema = z.object({
 	id: z.string().uuid(),
 	status: z.string(),
@@ -293,6 +302,7 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 		[text, edit] = useState(""),
 		[busy, lock] = useState(false),
 		[ready, done] = useState(false);
+	const [seen, mark] = useState<string[]>([]);
 	const id = path.split("/")[3],
 		tid = company.tenant_id,
 		nonce = useRef("");
@@ -303,7 +313,9 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 		const read = async () => {
 			const res = await client
 				.from("conversations")
-				.select("id,jid")
+				.select("id,jid,updated_at,human,messages(body,source,created_at)")
+				.order("created_at", { referencedTable: "messages", ascending: false })
+				.limit(1, { referencedTable: "messages" })
 				.eq("tenant_id", tid)
 				.order("updated_at", { ascending: false });
 			if (!live) return;
@@ -312,6 +324,12 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 				return;
 			}
 			list(res.data);
+			const recent = res.data.find((c) => c.id === id)?.messages[0];
+			if (recent && recent.source === "customer") {
+				const receipt = `chat:${id}:${recent.created_at}`;
+				mark([receipt]);
+				void saveReceipts(tid, [receipt]);
+			}
 			done(true);
 			if (id) {
 				const r = await client
@@ -381,9 +399,33 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 			lock(false);
 		}
 	}
+	const receipts = useReceipts(tid);
 	const current = chats.find((c) => c.id === id);
+	const [context, setContext] = useState<
+		{ id: string; code: number; state: string }[]
+	>([]);
+	const phone = current?.jid.endsWith("@s.whatsapp.net")
+		? current.jid.split("@")[0]
+		: "";
+	useEffect(() => {
+		let valid = true;
+		if (db && phone)
+			void db
+				.from("deliveries")
+				.select("id,code,state,customers!inner(phone)")
+				.eq("tenant_id", tid)
+				.eq("customers.phone", phone)
+				.order("created_at", { ascending: false })
+				.limit(6)
+				.then((res) => {
+					if (valid) setContext(res.data || []);
+				});
+		return () => {
+			valid = false;
+		};
+	}, [tid, phone]);
 	return (
-		<section>
+		<section className="inbox" data-open={!!current}>
 			<h1>Conversaciones</h1>
 			{notice && <p role="alert">{notice}</p>}
 			<div className="grid">
@@ -412,10 +454,28 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 						.map((c) => (
 							<a
 								key={c.id}
-								className="box row"
+								className="contact flexline"
+								aria-current={c.id === id ? "page" : undefined}
 								href={`${base}/app/conversations/${c.id}`}
 							>
-								{c.jid.split("@")[0]}
+								<Avatar name={c.jid.slice(0, 2)} />
+								<span>
+									<b>{c.jid.split("@")[0]}</b>
+									{remote &&
+										c.messages[0]?.source === "customer" &&
+										![...receipts, ...seen].includes(
+											`chat:${c.id}:${c.messages[0].created_at}`,
+										) && <span className="badge DELIVERED">Nuevo</span>}
+									<small>
+										{c.messages[0]?.body.slice(0, 45) || "Sin mensajes"}
+									</small>
+								</span>
+								<small className="push">
+									{new Date(c.updated_at).toLocaleTimeString("es-CO", {
+										hour: "2-digit",
+										minute: "2-digit",
+									})}
+								</small>
 							</a>
 						))}
 					{!chats.length && (
@@ -431,12 +491,67 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 						</a>
 					)}
 				</div>
+				{!current && (
+					<div className="placeholder">
+						<Empty title="Selecciona una conversación para ver el historial" />
+					</div>
+				)}
 				{current && (
 					<article className="box">
+						<a href={`${base}/app/conversations`}>← Conversaciones</a>
 						<h2>{current.jid.split("@")[0]}</h2>
-						<small>Atención humana · IA apagada</small>
+						{phone && context.length > 0 && (
+							<details className="conversationInfo">
+								<summary>
+									Envíos del contacto · {context.length} recientes
+								</summary>
+								{context.map((job) => (
+									<a key={job.id} href={base + "/app/deliveries/" + job.id}>
+										Ver envío DG-{job.code}
+									</a>
+								))}
+							</details>
+						)}
+						<small>
+							{current.human
+								? "Atención humana · IA apagada"
+								: "Sin operador asignado"}
+						</small>
+						{!current.human && remote && (
+							<button
+								type="button"
+								disabled={busy}
+								onClick={async () => {
+									if (
+										!db ||
+										!(await ask("¿Pasar esta conversación a atención humana?"))
+									)
+										return;
+									lock(true);
+									try {
+										const r = await db.rpc("dugo_take_chat", {
+											company: tid,
+											chat: id,
+										});
+										if (r.error)
+											say("No se pudo transferir. Actualiza la conversación.");
+										else
+											list((old) =>
+												old.map((c) =>
+													c.id === id ? { ...c, human: true } : c,
+												),
+											);
+									} finally {
+										lock(false);
+									}
+								}}
+							>
+								Atender conversación
+							</button>
+						)}
+						{!messages.length && <Empty title="Sin mensajes" />}
 						{messages.map((m) => (
-							<div className="box" key={m.id}>
+							<div className="bubble" data-from={m.source} key={m.id}>
 								<small>
 									{m.source === "customer"
 										? "Cliente"
@@ -485,7 +600,7 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 									}}
 								/>
 							</label>
-							<button type="submit" disabled={busy}>
+							<button type="submit" disabled={busy || !current.human}>
 								Enviar mensaje
 							</button>
 						</form>

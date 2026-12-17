@@ -1,0 +1,564 @@
+.duRide {
+	.rPage[data-detail="true"] {
+		padding: 0;
+	}
+	.rHero,
+	.rOfferHero {
+		background: linear-gradient(140deg, #151515, #060606 65%);
+		color: white;
+		padding: calc(var(--top) + 21px) var(--pad) 0;
+	}
+	.rHero {
+		border-radius: 0 0 34px 34px;
+	}
+	.rBrand > span {
+		font-size: 35px;
+		font-weight: 940;
+		letter-spacing: -0.065em;
+		transform: skew(-12deg);
+	}
+	.rBrand em {
+		color: var(--bright);
+		font-style: normal;
+	}
+	.rBell {
+		position: relative;
+		height: 46px;
+		width: 42px;
+	}
+	.rBell i {
+		position: absolute;
+		top: 1px;
+		right: 0;
+		color: black;
+		background: var(--lime);
+		font:
+			700 12px / 18px GeistDu,
+			sans-serif;
+		width: 18px;
+		border-radius: 50%;
+	}
+	.rAvatar {
+		display: grid;
+		place-items: center;
+		width: 48px;
+		height: 48px;
+		border-radius: 50%;
+		background: linear-gradient(135deg, #f4eadc, #c6c4ba);
+		color: #222;
+		font-weight: 750;
+		border: 2px solid #fff5;
+	}
+	.rHero h1 {
+		margin: 25px 0 5px;
+	}
+	.rHero h1 svg {
+		transform: rotate(-25deg);
+	}
+	.rHero p,
+	.rOfferHero p {
+		color: #ddd;
+		font-weight: 400;
+		font-size: 17px;
+	}
+	.rHero .rFlex:not(.rBrand),
+	.rBanner {
+		width: 100%;
+		text-align: left;
+		border-radius: var(--rad);
+		padding: 16px;
+		margin-top: 17px;
+	}
+	.rDuty {
+		background: #303034;
+		box-shadow: inset 0 0 0 1px #fff2;
+		transition: background 0.25s;
+	}
+	.rDuty b,
+	.rBanner b,
+	.offer strong,
+	.rStops b {
+		font-size: 18px;
+	}
+	.rDuty small {
+		color: inherit;
+	}
+	.rDuty[aria-checked="true"] {
+		background: var(--lime-fill);
+		color: #080808;
+	}
+	.rDuty i {
+		background: #131313df;
+		border-radius: 30px;
+		width: 57px;
+		height: 33px;
+		flex: none;
+		padding: 4px;
+	}
+	.rDuty i:after {
+		content: "";
+		display: block;
+		border-radius: 50%;
+		background: white;
+		width: 25px;
+		height: 25px;
+		transition: transform 0.23s;
+	}
+	.rDuty[aria-checked="true"] i:after {
+		transform: translateX(24px);
+	}
+	.rHero .rPay {
+		background: linear-gradient(153deg, #202021, black);
+		border: 1px solid #ffffff20;
+		border-bottom: none;
+		border-radius: 24px 24px 0 0;
+		padding: 19px;
+		font-weight: 600;
+		font-size: 17px;
+	}
+	.rPay strong {
+		display: block;
+		font-size: var(--hero);
+		margin: 5px 0;
+		animation: rPop 0.3s;
+	}
+	.rPay small {
+		color: #e5f8ac;
+		display: flex;
+		gap: 6px;
+	}
+	.rPay svg {
+		color: var(--bright);
+	}
+	.rPay .rPush {
+		padding: 13px;
+		border-radius: 16px;
+		background: #fff1;
+	}
+	.rPay .rPush svg {
+		color: white;
+		stroke-width: 3;
+	}
+	.rBelow {
+		padding: 0 var(--pad);
+	}
+	.rFigures,
+	.rSteps {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		text-align: center;
+		font-size: 13px;
+	}
+	.rFigures {
+		padding: 20px 0;
+		background: linear-gradient(white, #f6f7f8);
+		border-radius: 0 0 22px 22px;
+	}
+	.rFigures div + div {
+		border-left: 1px solid var(--line);
+	}
+	.rFigures b {
+		display: flex;
+		justify-content: center;
+		gap: 7px;
+		font-size: 17px;
+		margin-bottom: 8px;
+	}
+	.rBanner {
+		background:
+			radial-gradient(
+				ellipse 46% 100% at 103% 145%,
+				#fff 65%,
+				#d7fb36 66%,
+				#efffb4 79%,
+				#fff9 80%,
+				transparent
+			),
+			var(--surface);
+	}
+	.rBanner .rIcon,
+	.fresh {
+		background: var(--lime-fill);
+	}
+	.rRowTitle {
+		margin: 25px 3px 16px;
+	}
+	.rRowTitle b {
+		background: var(--bright);
+		border-radius: 50%;
+		padding: 4px;
+		text-align: center;
+		min-width: 26px;
+	}
+	.offer a,
+	.rNotice {
+		border: 1px solid #eee;
+		box-shadow: var(--shadow);
+		padding: 17px 12px;
+		border-radius: var(--rad);
+		margin-bottom: 10px;
+		overflow-wrap: anywhere;
+	}
+	.offer a {
+		gap: 9px;
+	}
+	.offer b {
+		font-size: 18px;
+	}
+	.rOffer,
+	.rActive {
+		height: 100%;
+		display: flex;
+		flex-direction: column;
+		position: relative;
+	}
+	.rOfferHero {
+		text-align: center;
+		padding-bottom: 90px;
+	}
+	.rOfferHero .rIcon,
+	.rOfferHero h1 {
+		background: #ffffff1c;
+		color: white;
+	}
+	.rClock {
+		color: var(--bright);
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		font-weight: 700;
+	}
+	.rClock circle {
+		transition: stroke-dasharray 1s linear;
+	}
+	.rOfferHero h1,
+	.rDirections {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		width: fit-content;
+		padding: 10px 16px;
+		margin: auto;
+		border-radius: 30px;
+		font-size: 17px;
+		font-weight: 600;
+	}
+	.rAmount {
+		font-size: clamp(44px, 13vw, 58px);
+		font-weight: 750;
+		letter-spacing: -0.055em;
+		margin: 6px 0;
+	}
+	.rOfferBody {
+		flex: 1;
+		min-height: 320px;
+		position: relative;
+		display: flex;
+		flex-direction: column;
+	}
+	.rJourney {
+		position: relative;
+		margin: -70px var(--pad) 0;
+		background: white;
+		border-radius: 26px;
+		padding: 18px 50px 18px 52px;
+		box-shadow: var(--shadow);
+		font-size: 18px;
+		overflow-wrap: anywhere;
+	}
+	.rJourney > svg {
+		position: absolute;
+		right: 17px;
+		top: 40%;
+	}
+	.rJourney div {
+		position: relative;
+	}
+	.rJourney div + div {
+		margin-top: 14px;
+	}
+	.rJourney div svg,
+	.rJourney i {
+		position: absolute;
+		left: -32px;
+		top: 5px;
+	}
+	.rJourney i {
+		width: 18px;
+		height: 18px;
+		border-radius: 50%;
+		border: 4px solid #84cd00;
+	}
+	.rJourney i:after {
+		content: "";
+		position: absolute;
+		background: #ddd;
+		width: 2px;
+		height: 32px;
+		left: 4px;
+		top: 18px;
+	}
+	.rMap,
+	.rOfferBody {
+		background:
+			repeating-radial-gradient(
+				ellipse at 10% 90%,
+				transparent 0 12px,
+				#ffffffad 13px 14px
+			),
+			linear-gradient(120deg, #e8efdf, #f1f2f4 55%, #e1e8ef);
+	}
+	.rMap {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 14px;
+		min-height: 218px;
+		flex: 1;
+		text-align: center;
+	}
+	.rOfferBody .rMap {
+		background: none;
+		padding: 15px;
+	}
+	.rCompass {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: 66px;
+		height: 66px;
+		background: #171718;
+		color: white;
+		border-radius: 50%;
+		box-shadow:
+			0 0 0 10px #bfef003d,
+			0 6px 18px #1112;
+	}
+	.rCompass span {
+		position: absolute;
+		top: 2px;
+		font-size: 10px;
+	}
+	.rCompass svg {
+		color: var(--bright);
+		margin-top: 6px;
+	}
+	.rDirections {
+		background: white;
+		box-shadow: var(--shadow);
+		font-size: 15px;
+		margin: 0;
+		min-height: 46px;
+	}
+	.rOfferFoot,
+	.rPrimary {
+		padding: 12px var(--pad) calc(16px + var(--safe));
+		background: white;
+		display: grid;
+		gap: 12px;
+		overflow-wrap: anywhere;
+	}
+	.rKind,
+	.rInfo {
+		padding: 14px;
+		background: var(--surface);
+		border-radius: 18px;
+	}
+	.rKind span {
+		font-size: 14px;
+		background: #e9e9ec;
+		border-radius: 18px;
+		padding: 7px 10px;
+		max-width: 48%;
+	}
+	.rActive .rTop {
+		padding: calc(12px + var(--top)) var(--pad) 12px;
+	}
+	.rActive > .rMap {
+		flex: none;
+		height: calc(39% - 46px - var(--top));
+		padding-bottom: 25px;
+		gap: 10px;
+	}
+	.rSheet {
+		position: absolute;
+		bottom: 0;
+		width: 100%;
+		background: white;
+		box-shadow: 0 -8px 36px #1111;
+		border-radius: 34px 34px 0 0;
+		display: flex;
+		flex-direction: column;
+		transition:
+			height var(--sheet) var(--ease),
+			transform 0.25s;
+	}
+	.rGrip {
+		min-height: 36px;
+		touch-action: none;
+		cursor: grab;
+	}
+	.rGrip span {
+		display: block;
+		width: 56px;
+		height: 6px;
+		border-radius: 4px;
+		background: #bbbcc2;
+		margin: auto;
+	}
+	.rSheetScroll {
+		overflow: auto;
+		flex: 1;
+		padding: 0 var(--pad) 25px;
+		overflow-wrap: anywhere;
+		overscroll-behavior: contain;
+	}
+	.rSteps {
+		margin: 21px 0;
+	}
+	.rSteps div {
+		position: relative;
+	}
+	.rSteps div + div:before {
+		content: "";
+		position: absolute;
+		width: 100%;
+		left: -50%;
+		top: 13px;
+		height: 4px;
+		background: var(--line);
+	}
+	.rSteps span {
+		display: grid;
+		place-items: center;
+		width: 30px;
+		height: 30px;
+		border-radius: 50%;
+		border: 3px solid var(--line);
+		margin: 0 auto 7px;
+		background: white;
+		position: relative;
+		z-index: 1;
+	}
+	.rSteps .reached span,
+	.rSteps .reached:before {
+		background: var(--lime);
+		border-color: #a6db00;
+	}
+	.rSteps i {
+		width: 13px;
+		height: 13px;
+		border-radius: 50%;
+		background: black;
+	}
+	.rStops {
+		border-radius: 22px;
+		background: var(--surface);
+		padding: 0 13px;
+	}
+	.rStops button {
+		width: 100%;
+		text-align: left;
+		padding: 12px 0;
+	}
+	.rStops button + button {
+		border-top: 1px solid var(--edge);
+	}
+	.rStops .rIcon {
+		background: #eaeaec;
+	}
+	.rStops b svg {
+		color: #609500;
+		margin-left: 5px;
+	}
+	.rOptions {
+		display: flex;
+		gap: 10px;
+		margin: 18px 0;
+	}
+	.rOptions .rSoft,
+	.rOptions .rButton {
+		font-size: 15px;
+		min-height: 48px;
+	}
+	.rPrimary {
+		box-shadow: 0 -4px 19px #1111;
+	}
+	.rFail {
+		color: var(--red);
+		width: 100%;
+		padding: 16px;
+	}
+	.incidentLog {
+		padding: 15px 0;
+	}
+	.incidentLog summary {
+		font-weight: 650;
+		min-height: 45px;
+	}
+	.incidentLog :is(input, select, textarea) {
+		max-width: 100%;
+		width: 100%;
+		padding: 12px;
+		border: 1px solid #ddd;
+		border-radius: 12px;
+		margin: 6px 0;
+		font: inherit;
+	}
+	@media (max-height: 745px) {
+		.rActive > .rMap {
+			gap: 6px;
+		}
+		.rCompass {
+			width: 46px;
+			height: 46px;
+		}
+		.rCompass span {
+			display: none;
+		}
+		.rOfferHero {
+			padding-top: 9px;
+		}
+		.rOfferBody {
+			min-height: 285px;
+		}
+	}
+}
+
+.duRide .rHero h1 svg,
+.duRide .rStops b svg {
+	display: inline-block;
+	vertical-align: middle;
+}
+.duRide .rStops b svg {
+	stroke-width: 3;
+	color: #639100;
+}
+.duRide .rHero h1 {
+	margin-top: 30px;
+}
+.duRide .rPay strong,
+.duRide .rAmount {
+	letter-spacing: -0.04em;
+}
+.duRide .rNotice {
+	width: 100%;
+	text-align: left;
+}
+@media (max-height: 830px) {
+	.duRide .rOfferHero {
+		padding-top: calc(10px + var(--top));
+	}
+	.duRide .rOfferFoot {
+		gap: 9px;
+		padding-top: 8px;
+		padding-bottom: calc(10px + var(--safe));
+	}
+	.duRide .rOfferBody {
+		min-height: 290px;
+	}
+	.duRide .rOfferHero h1 {
+		padding: 8px 14px;
+	}
+}

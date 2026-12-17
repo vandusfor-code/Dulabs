@@ -1,6 +1,6 @@
-import { useState, useRef } from "react";
-import { db, go, type Config, type Company, fail } from "./client";
+import { useRef, useState } from "react";
 import { quote } from "./engine";
+import { type Company, type Config, db, fail, go } from "./client";
 export const steps = [
 	"Cuenta",
 	"Empresa",
@@ -185,18 +185,18 @@ export function Setup({
 	}
 	const price = sim(config, km);
 	return (
-		<section className="slim">
+		<section className="slim setup" key={step}>
 			<small>
 				{company.tenants.name} · Paso {step} de 10
 			</small>
 			<h1>{steps[step - 1]}</h1>
 			<progress
-				style={{ width: "100%", accentColor: "var(--ok)" }}
+				style={{ width: "100%", accentColor: "var(--lime)" }}
 				value={step}
 				max={10}
 			/>
 			<form
-				className="box"
+				className="box setupForm"
 				onSubmit={(e) => {
 					e.preventDefault();
 					if (step < 10) void next(step + 1);
@@ -219,23 +219,60 @@ export function Setup({
 						/>
 					</label>
 				)}
-				{Object.entries(groups[step - 1] || {}).map(([k, label]) => (
-					<label key={k}>
-						{label}
-						<input
-							type={step === 4 ? "number" : "text"}
-							min={0}
-							step={["km", "max"].includes(k) ? 0.001 : 1}
-							value={config[k] || ""}
-							disabled={k === "currency"}
-							maxLength={500}
-							onChange={(e) => change(k, e.target.value)}
-						/>
-					</label>
-				))}
+				{step === 4 ? (
+					<>
+						{[
+							["Tarifa base", ["minimum", "km", "perKm", "max"]],
+							[
+								"Recargos y redondeo",
+								["night", "holiday", "stop", "waiting", "round"],
+							],
+						].map(([label, keys], i) => (
+							<details key={String(label)} className="rateGroup" open={i === 0}>
+								<summary>{label}</summary>
+								{Object.entries(groups[3])
+									.filter(([k]) => keys.includes(k))
+									.map(([k, label]) => (
+										<label key={k}>
+											{label}
+											<input
+												type={"number"}
+												min={0}
+												step={["km", "max"].includes(k) ? 0.001 : 1}
+												value={config[k] || ""}
+												disabled={k === "currency"}
+												maxLength={500}
+												onChange={(e) => change(k, e.target.value)}
+											/>
+										</label>
+									))}
+							</details>
+						))}
+					</>
+				) : (
+					<>
+						{Object.entries(groups[step - 1] || {}).map(([k, label]) => (
+							<label key={k}>
+								{label}
+								<input
+									type={step === 4 ? "number" : "text"}
+									min={0}
+									step={["km", "max"].includes(k) ? 0.001 : 1}
+									value={config[k] || ""}
+									disabled={k === "currency"}
+									maxLength={500}
+									onChange={(e) => change(k, e.target.value)}
+								/>
+							</label>
+						))}
+					</>
+				)}
 				{step === 4 && (
 					<>
 						<h3>Simular una tarifa</h3>
+						<small>
+							Usa una distancia verificada. El cálculo no modifica el pedido.
+						</small>
 						<label>
 							Distancia comprobada · km
 							<input
@@ -246,7 +283,7 @@ export function Setup({
 								onChange={(e) => meters(e.target.value)}
 							/>
 						</label>
-						<output>
+						<output aria-live="polite">
 							{price && !price.manual
 								? "Base " +
 									price.amounts.base +
@@ -291,10 +328,7 @@ export function Setup({
 								}
 							/>
 						</label>
-						<p>
-							La transferencia, Factus Pay y el crédito comercial aún no están
-							habilitados para cobrar.
-						</p>
+						<p>El recaudo en efectivo se registra al entregar.</p>
 					</>
 				)}
 				{step === 8 && (
@@ -333,9 +367,7 @@ export function Setup({
 								{config[k] && config[k] !== "no" ? "Registrado" : "Pendiente"}
 							</div>
 						))}
-						<button type="button" disabled>
-							Activación pendiente de WhatsApp e IA
-						</button>
+						<p>Activación pendiente de WhatsApp e IA</p>
 					</>
 				)}
 				<div role="status">{msg}</div>
@@ -368,4 +400,3 @@ export function Setup({
 		</section>
 	);
 }
-

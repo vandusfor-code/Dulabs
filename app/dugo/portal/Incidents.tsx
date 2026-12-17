@@ -1,6 +1,7 @@
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { db } from "./client";
 import type { Delivery } from "./Operations";
+
 type Note = { id: string; detail: string; reported_at: string };
 export function Incidents({
 	company,

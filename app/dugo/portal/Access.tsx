@@ -1,13 +1,13 @@
-import { InstallApp } from "./InstallApp";
-import { useState } from "react";
-import { db, go, base, fail } from "./client";
 import {
 	ArrowRight,
+	Calculator,
 	MapPinned,
 	MessageCircle,
 	Truck,
-	Calculator,
 } from "lucide-react";
+import { useState } from "react";
+import { base, db, fail, go } from "./client";
+import { InstallApp } from "./InstallApp";
 export function Landing() {
 	return (
 		<section>
@@ -143,6 +143,9 @@ export function Access({ path }: { path: string }) {
 	return (
 		<section className="slim">
 			<h1>{title}</h1>
+			{new URLSearchParams(location.search).has("expired") && (
+				<p role="alert">Tu sesión terminó. Vuelve a iniciar sesión.</p>
+			)}
 			<form
 				className="box"
 				onSubmit={(e) => {
