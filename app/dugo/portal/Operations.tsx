@@ -1,3 +1,4 @@
+import { DesktopHome, useOffice } from "./Desktop";
 import { GoogleRoute } from "./GoogleRoute";
 import { Avatar, ask, Loading, Wizard } from "./Kit";
 import "./rider-tokens.css";
@@ -116,14 +117,23 @@ export function Operations({
 	row: Settings | null;
 	path: string;
 }) {
+	const office = useOffice();
 	const [live, connected] = useState(false),
 		[jobs, set] = useState<Delivery[]>([]),
 		[team, drivers] = useState<Driver[]>([]),
 		[ready, done] = useState(false),
 		[notice, say] = useState(""),
 		[busy, lock] = useState(false),
-		[query, search] = useState(""),
-		[filter, select] = useState(""),
+		[query, search] = useState(() =>
+			office ? new URLSearchParams(location.search).get("q") || "" : "",
+		),
+		[filter, select] = useState(() =>
+			office && new URLSearchParams(location.search).has("moving")
+				? "moving"
+				: office && new URLSearchParams(location.search).has("pending")
+					? "PENDING_ASSIGNMENT"
+					: "",
+		),
 		[km, meters] = useState(""),
 		[confirmed, confirmPrice] = useState(false),
 		[price, amount] = useState("");
@@ -869,6 +879,7 @@ export function Operations({
 							onChange={(e) => select(e.target.value)}
 						>
 							<option value="">Todos los estados</option>
+							{office && <option value="moving">En curso</option>}
 							{Object.entries(labels).map(([k, v]) => (
 								<option key={k} value={k}>
 									{v}
@@ -897,7 +908,15 @@ export function Operations({
 					{cards(
 						jobs.filter(
 							(j) =>
-								(!filter || j.state === filter) &&
+								(!filter ||
+									j.state === filter ||
+									(filter === "moving" &&
+										[
+											"ACCEPTED",
+											"GOING_TO_PICKUP",
+											"PICKED_UP",
+											"IN_TRANSIT",
+										].includes(j.state))) &&
 								[
 									j.code,
 									j.origin,
@@ -912,7 +931,18 @@ export function Operations({
 					)}
 				</>
 			);
-		return (
+		return office ? (
+			<DesktopHome
+				stats={stats}
+				name={name}
+				company={company}
+				city={
+					settings.city
+						? [settings.city, settings.country].filter(Boolean).join(", ")
+						: ""
+				}
+			/>
+		) : (
 			<Dashboard stats={stats} name={name} company={company} live={live} />
 		);
 	}

@@ -1,6 +1,7 @@
 import { Bell, Volume2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { base, type Company, db } from "./client";
+import { useOffice } from "./Desktop";
 import { Empty, Loading } from "./Kit";
 import { remote, saveReceipts, useReceipts } from "./Receipts";
 import { type Cue, preferences, SoundManager } from "./SoundManager";
@@ -27,6 +28,10 @@ export function OfficeSignals({
 		[blocked, block] = useState(false),
 		[enabled, toggle] = useState(false),
 		[failed, fail] = useState(false);
+	const notify = useOffice()?.notify;
+	useEffect(() => {
+		notify?.(items.filter((i) => !i.read).length);
+	}, [items, notify]);
 	const current = useRef<Item[]>([]),
 		tid = company.tenant_id;
 	useEffect(() => {

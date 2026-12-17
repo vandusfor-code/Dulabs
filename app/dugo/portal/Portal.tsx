@@ -3,6 +3,7 @@ import { LogOut } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Access, Landing } from "./Access";
 import { base, type Company, db, fail, go } from "./client";
+import { DesktopProvider } from "./Desktop";
 import { Inbox, LinkPhone } from "./Inbox";
 import { InstallApp } from "./InstallApp";
 import { Launch, Loading } from "./Kit";
@@ -143,192 +144,194 @@ function PortalBody() {
 	if (shell && company?.role === "COURIER" && path && ready && !tracking)
 		return <Operations company={company} name={name} path={path} row={row} />;
 	return (
-		<main
-			className={
-				"dg " +
-				(tracking
-					? "tracking"
-					: shell
-						? company.role === "COURIER"
-							? "rider"
-							: "admin"
-						: "publicPage")
-			}
-		>
-			{shell ? (
-				<Shell
-					company={company}
-					path={path}
-					name={name}
-					place={[row?.settings.city, row?.settings.country]
-						.filter(Boolean)
-						.join(", ")}
-				/>
-			) : (
-				!tracking && (
-					<header>
-						<Logo />
-						{email ? (
+		<DesktopProvider company={shell && !tracking ? company : null}>
+			<main
+				className={
+					"dg " +
+					(tracking
+						? "tracking"
+						: shell
+							? company.role === "COURIER"
+								? "rider"
+								: "admin"
+							: "publicPage")
+				}
+			>
+				{shell ? (
+					<Shell
+						company={company}
+						path={path}
+						name={name}
+						place={[row?.settings.city, row?.settings.country]
+							.filter(Boolean)
+							.join(", ")}
+					/>
+				) : (
+					!tracking && (
+						<header>
+							<Logo />
+							{email ? (
+								<button
+									type="button"
+									className="alt"
+									onClick={() => void db?.auth.signOut({ scope: "local" })}
+								>
+									<LogOut size={16} />
+									Salir
+								</button>
+							) : (
+								<a href={`${base}/login`}>Acceder</a>
+							)}
+						</header>
+					)
+				)}
+				{notice && <section role="alert">{notice}</section>}
+				{!ready && notice ? (
+					<section>
+						<button type="button" onClick={() => location.reload()}>
+							Reintentar
+						</button>
+					</section>
+				) : !ready || path === null ? (
+					<section aria-busy="true">
+						<Loading />
+					</section>
+				) : !path ? (
+					<Landing />
+				) : [
+						"/login",
+						"/register",
+						"/reset-password",
+						"/forgot-password",
+					].includes(path) ? (
+					<Access path={path} />
+				) : !db ? (
+					<section>Falta configurar Supabase.</section>
+				) : path.startsWith("/tracking/") ? (
+					<Tracking token={path.split("/")[2]} />
+				) : path === "/superadmin" ? (
+					<Staff company={company} />
+				) : !company || path === "/companies" ? (
+					<section className="slim">
+						<h1>Tus empresas</h1>
+						<p>{email}</p>
+						{companies.map((c) => (
 							<button
+								key={c.tenant_id}
 								type="button"
-								className="alt"
-								onClick={() => void db?.auth.signOut({ scope: "local" })}
+								onClick={() => {
+									localStorage.setItem("dugo-company", c.tenant_id);
+									go("/app");
+								}}
 							>
-								<LogOut size={16} />
-								Salir
+								{c.tenants.name} · {c.role}
 							</button>
-						) : (
-							<a href={`${base}/login`}>Acceder</a>
-						)}
-					</header>
-				)
-			)}
-			{notice && <section role="alert">{notice}</section>}
-			{!ready && notice ? (
-				<section>
-					<button type="button" onClick={() => location.reload()}>
-						Reintentar
-					</button>
-				</section>
-			) : !ready || path === null ? (
-				<section aria-busy="true">
-					<Loading />
-				</section>
-			) : !path ? (
-				<Landing />
-			) : [
-					"/login",
-					"/register",
-					"/reset-password",
-					"/forgot-password",
-				].includes(path) ? (
-				<Access path={path} />
-			) : !db ? (
-				<section>Falta configurar Supabase.</section>
-			) : path.startsWith("/tracking/") ? (
-				<Tracking token={path.split("/")[2]} />
-			) : path === "/superadmin" ? (
-				<Staff company={company} />
-			) : !company || path === "/companies" ? (
-				<section className="slim">
-					<h1>Tus empresas</h1>
-					<p>{email}</p>
-					{companies.map((c) => (
-						<button
-							key={c.tenant_id}
-							type="button"
-							onClick={() => {
-								localStorage.setItem("dugo-company", c.tenant_id);
-								go("/app");
+						))}
+						<form
+							className="box"
+							onSubmit={(e) => {
+								e.preventDefault();
+								void create(new FormData(e.currentTarget));
 							}}
 						>
-							{c.tenants.name} · {c.role}
-						</button>
-					))}
-					<form
-						className="box"
-						onSubmit={(e) => {
-							e.preventDefault();
-							void create(new FormData(e.currentTarget));
-						}}
-					>
-						<label>
-							Nombre comercial
-							<input name="company" required minLength={2} maxLength={100} />
-						</label>
-						<button type="submit">Crear empresa</button>
-					</form>
-				</section>
-			) : path === "/app/alerts" ? null : path === "/app/profile" ? (
-				<section className="slim">
-					<h1>Mi cuenta</h1>
-					<article className="box">
-						<h2>{name}</h2>
-						{email}
-						<small>
-							{company.tenants.name} · {company.role}
-						</small>
-						<a className="btn alt" href={`${base}/companies`}>
-							Cambiar empresa
-						</a>
-						<a className="btn alt" href={`${base}/forgot-password`}>
-							Recuperar contraseña
-						</a>
-						<InstallApp />
-						<button
-							type="button"
-							onClick={() => void db?.auth.signOut({ scope: "local" })}
-						>
-							Cerrar sesión
-						</button>
-					</article>
-				</section>
-			) : (mode || path === "/app/integrations/whatsapp") && !owner ? (
-				<section>
-					<h1>Acceso denegado</h1>
-					<p>Requiere permisos de administración.</p>
-					<a className="btn" href={`${base}/app`}>
-						Ir a inicio
-					</a>
-				</section>
-			) : mode && row ? (
-				<Setup
-					company={company}
-					row={row}
-					initial={
-						(
-							{
-								"/app/coverage": 3,
-								"/app/pricing": 4,
-								"/app/services": 5,
-								"/app/agent": 6,
-								"/app/settings": 2,
-								"/app/payments": 7,
-							} as Record<string, number>
-						)[path]
-					}
-				/>
-			) : path === "/app/more" ? (
-				<section>
-					<small>
-						{company.role} · {email}
-					</small>
-					<h1>Ajustes</h1>
-					<div className="menuList">
-						{Object.entries({
-							"/app/profile": "Cuenta y seguridad",
-							"/app/customers": "Clientes",
-							"/app/alerts": "Notificaciones y sonidos",
-							"/companies": "Cambiar empresa",
-						}).map(([p, l]) => (
-							<a key={p} href={base + p}>
-								{l}
+							<label>
+								Nombre comercial
+								<input name="company" required minLength={2} maxLength={100} />
+							</label>
+							<button type="submit">Crear empresa</button>
+						</form>
+					</section>
+				) : path === "/app/alerts" ? null : path === "/app/profile" ? (
+					<section className="slim">
+						<h1>Mi cuenta</h1>
+						<article className="box">
+							<h2>{name}</h2>
+							{email}
+							<small>
+								{company.tenants.name} · {company.role}
+							</small>
+							<a className="btn alt" href={`${base}/companies`}>
+								Cambiar empresa
 							</a>
-						))}
-					</div>
-					<InstallApp />
-					{owner ? (
-						<>
-							{menu}
+							<a className="btn alt" href={`${base}/forgot-password`}>
+								Recuperar contraseña
+							</a>
+							<InstallApp />
 							<button
 								type="button"
 								onClick={() => void db?.auth.signOut({ scope: "local" })}
 							>
-								Salir
+								Cerrar sesión
 							</button>
-						</>
-					) : (
-						<p>Esta cuenta no tiene permisos de configuración.</p>
-					)}
-				</section>
-			) : path === "/app/integrations/whatsapp" && owner ? (
-				<LinkPhone company={company} />
-			) : path.startsWith("/app/conversations") &&
-				company.role !== "COURIER" ? (
-				<Inbox company={company} path={path} />
-			) : (
-				<Operations name={name} path={path} row={row} company={company} />
-			)}
-		</main>
+						</article>
+					</section>
+				) : (mode || path === "/app/integrations/whatsapp") && !owner ? (
+					<section>
+						<h1>Acceso denegado</h1>
+						<p>Requiere permisos de administración.</p>
+						<a className="btn" href={`${base}/app`}>
+							Ir a inicio
+						</a>
+					</section>
+				) : mode && row ? (
+					<Setup
+						company={company}
+						row={row}
+						initial={
+							(
+								{
+									"/app/coverage": 3,
+									"/app/pricing": 4,
+									"/app/services": 5,
+									"/app/agent": 6,
+									"/app/settings": 2,
+									"/app/payments": 7,
+								} as Record<string, number>
+							)[path]
+						}
+					/>
+				) : path === "/app/more" ? (
+					<section>
+						<small>
+							{company.role} · {email}
+						</small>
+						<h1>Ajustes</h1>
+						<div className="menuList">
+							{Object.entries({
+								"/app/profile": "Cuenta y seguridad",
+								"/app/customers": "Clientes",
+								"/app/alerts": "Notificaciones y sonidos",
+								"/companies": "Cambiar empresa",
+							}).map(([p, l]) => (
+								<a key={p} href={base + p}>
+									{l}
+								</a>
+							))}
+						</div>
+						<InstallApp />
+						{owner ? (
+							<>
+								{menu}
+								<button
+									type="button"
+									onClick={() => void db?.auth.signOut({ scope: "local" })}
+								>
+									Salir
+								</button>
+							</>
+						) : (
+							<p>Esta cuenta no tiene permisos de configuración.</p>
+						)}
+					</section>
+				) : path === "/app/integrations/whatsapp" && owner ? (
+					<LinkPhone company={company} />
+				) : path.startsWith("/app/conversations") &&
+					company.role !== "COURIER" ? (
+					<Inbox company={company} path={path} />
+				) : (
+					<Operations name={name} path={path} row={row} company={company} />
+				)}
+			</main>
+		</DesktopProvider>
 	);
 }

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { base, type Company, db } from "./client";
+import { DesktopRail, useOffice } from "./Desktop";
 import { Avatar, Brand, Empty, Metric, RouteHint } from "./Kit";
 import type { Delivery, Driver } from "./Operations";
 import { OfficeSignals } from "./Signals";
@@ -50,6 +51,7 @@ export function Shell({
 	name: string;
 	place: string;
 }) {
+	const desk = useOffice();
 	const links = [
 		["", "Inicio", House],
 		["/deliveries", "Envíos", Package],
@@ -80,15 +82,19 @@ export function Shell({
 			));
 	return (
 		<>
-			<aside className="rail">
-				<Logo />
-				<small>Operación</small>
-				{nav(false)}
-				<a className="foot" href={`${app}/profile`}>
-					<Avatar name={name} />
-					Mi cuenta
-				</a>
-			</aside>
+			{desk ? (
+				<DesktopRail name={name} company={company} path={path} place={place} />
+			) : (
+				<aside className="rail">
+					<Logo />
+					<small>Operación</small>
+					{nav(false)}
+					<a className="foot" href={`${app}/profile`}>
+						<Avatar name={name} />
+						Mi cuenta
+					</a>
+				</aside>
+			)}
 			<div className="mobtop">
 				<Logo />
 				<a className="picker" href={`${base}/companies`}>

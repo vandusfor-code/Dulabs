@@ -16,7 +16,7 @@ export function useReceipts(company: string) {
 	const [seen, set] = useState<string[]>([]);
 	useEffect(() => {
 		const client = db;
-		if (!client || !remote) return;
+		if (!company || !client || !remote) return;
 		let open = true;
 		async function get() {
 			if (!client || document.hidden) return;

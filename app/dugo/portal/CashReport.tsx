@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { type Company, db } from "./client";
+import { useOffice } from "./Desktop";
 import type { Delivery } from "./Operations";
 
 const total = z.number().int().nonnegative().safe();
@@ -32,6 +33,7 @@ export function CashReport({
 	jobs: Delivery[];
 	cards: (list: Delivery[]) => React.ReactNode;
 }) {
+	const summary = useOffice() && location.search === "?view=resumen";
 	const [day, pick] = useState(() => bogota(new Date().toISOString()));
 	const [report, set] = useState<z.infer<typeof schema> | null>(null),
 		[error, warn] = useState("");
@@ -108,7 +110,7 @@ export function CashReport({
 	}
 	return (
 		<section className="slim finance">
-			<h1>Caja diaria</h1>
+			<h1>{summary ? "Reportes" : "Caja diaria"}</h1>
 			<label>
 				Fecha de recaudo · Bogotá
 				<input
@@ -145,7 +147,7 @@ export function CashReport({
 							Descargar resumen CSV
 						</button>
 					</article>
-					<h2>Movimientos</h2>
+					<h2>{summary ? "Detalle del reporte" : "Movimientos"}</h2>
 					{report.count === 0 ? (
 						<p>Sin recaudos en esta fecha.</p>
 					) : (

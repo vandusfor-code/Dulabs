@@ -1,0 +1,823 @@
+@media (min-width: 1000px) {
+	.dg.admin:has(.deskRail) {
+		--sidebar: clamp(185px, 15.9vw, 244px);
+		--gap: clamp(16px, 1.5vw, 24px);
+		--pad: clamp(16px, 1.55vw, 24px);
+		--line: #e8e9ed;
+		--sub: #656976;
+		--acid: #c1ff00;
+		background: #f7f8fa;
+		color: #171820;
+		padding: 0 0 26px var(--sidebar);
+		font:
+			400 14px / 1.4 GeistDu,
+			Arial,
+			sans-serif;
+	}
+	.dg.admin .deskRail {
+		position: fixed;
+		inset: 0 auto 0 0;
+		z-index: 8;
+		display: flex;
+		flex-direction: column;
+		background: #111113;
+		color: #fafafa;
+		width: var(--sidebar);
+		padding: clamp(20px, 3.6vh, 36px) clamp(13px, 1.35vw, 21px);
+		overflow: auto;
+	}
+	.dg.admin .deskRail a,
+	.dg .deskHome :is(button, a) {
+		transition:
+			background-color 0.18s,
+			color 0.18s,
+			box-shadow 0.18s,
+			transform 0.16s;
+	}
+	.dg.admin .deskRail a {
+		display: flex;
+		align-items: center;
+		gap: clamp(9px, 1vw, 16px);
+		border-radius: 12px;
+		font-size: clamp(13px, 1vw, 14px);
+		padding: 0 clamp(9px, 1vw, 15px);
+	}
+	.dg.admin :is(.deskRail, .deskHome) svg {
+		height: 19px;
+		width: 19px;
+		stroke-width: 1.6;
+	}
+	.dg.admin .deskRail .deskLogo {
+		margin: 0 0 clamp(24px, 4.5vh, 50px);
+	}
+	.dg .deskLogo img {
+		width: clamp(116px, 9vw, 140px);
+	}
+	.dg.admin .deskRail .deskCompany {
+		background: #19191c;
+		border: 1px solid #262629;
+		min-height: 52px;
+		margin-bottom: clamp(15px, 2.7vh, 30px);
+	}
+	.dg .deskRail a span {
+		flex: 1;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		overflow: hidden;
+	}
+	.dg .deskRail a small {
+		font-size: 11px;
+		color: #b8b8be;
+		text-overflow: ellipsis;
+		overflow: hidden;
+	}
+	.dg .deskRail a svg:last-child {
+		width: 15px;
+	}
+	.dg .deskRail nav {
+		display: grid;
+		gap: 5px;
+		padding-bottom: 24px;
+	}
+	.dg .deskRail nav a {
+		height: clamp(37px, 4.95vh, 46px);
+	}
+	.dg .deskRail nav a:hover,
+	.dg .deskRail .deskCompany:hover {
+		background: #29292e;
+	}
+	.dg .deskRail nav a[aria-current] {
+		background: var(--acid);
+		color: #111113;
+		font-weight: 500;
+	}
+	.dg.admin .deskUser {
+		margin-top: auto;
+		min-height: 45px;
+	}
+	.dg.admin :is(.deskRail, .deskHome) em {
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		width: 19px;
+		height: 19px;
+		flex: none;
+		font:
+			500 11px GeistDu,
+			sans-serif;
+		color: #16171a;
+		background: var(--acid);
+		margin-left: auto;
+	}
+	.dg.admin .deskUser em {
+		margin: 0;
+		width: 33px;
+		height: 33px;
+		font-size: 14px;
+	}
+	.dg.admin:has(.deskHome) > .mobtop,
+	.dg.admin:has(.deskRail) > section:has(.deskHome) ~ .mobtop {
+		display: none;
+	}
+	.dg.admin > section:has(.deskHome) {
+		max-width: none;
+		padding: 0 clamp(17px, 2.25vw, 40px);
+	}
+	.dg.admin .deskHome {
+		display: grid;
+		gap: var(--gap);
+		font-size: clamp(13px, 0.93vw, 14px);
+		align-content: start;
+		line-height: 1.36;
+		letter-spacing: -0.018em;
+	}
+	.dg.admin .deskHome small {
+		font-size: clamp(12px, 0.91vw, 13px);
+		font-weight: 400;
+		color: var(--sub);
+		line-height: 1.4;
+	}
+	.dg.admin .deskHome h2 {
+		font-size: clamp(17px, 1.34vw, 20px);
+		font-weight: 550;
+		letter-spacing: -0.035em;
+	}
+	.dg .deskHome h1 {
+		font-size: clamp(27px, 2.1vw, 32px);
+		font-weight: 580;
+	}
+	.dg .deskTop,
+	.dg .deskHead,
+	.dg .deskHead a,
+	.dg .deskFind,
+	.dg .deskCreate,
+	.dg .deskBell,
+	.dg .deskTabs,
+	.dg .deskThread,
+	.dg .deskMetric,
+	.dg .deskSummary > div {
+		display: flex;
+		align-items: center;
+	}
+	.dg .deskTop {
+		gap: clamp(13px, 1.6vw, 28px);
+		min-height: clamp(74px, 9vh, 90px);
+		padding-top: 10px;
+	}
+	.dg .deskTop > div:first-child {
+		flex: 1;
+		white-space: nowrap;
+		overflow: hidden;
+	}
+	.dg .deskTop h1 {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.dg .deskTop small {
+		margin-top: 4px;
+		color: #343744;
+	}
+	.dg .deskTop small:first-letter {
+		text-transform: uppercase;
+	}
+	.dg .deskFind {
+		position: relative;
+		width: clamp(275px, 24vw, 420px);
+		border-radius: 13px;
+		background: #eef0f4;
+		border: 1px solid #e5e6eb;
+		padding: 0 10px;
+		gap: 5px;
+		height: 43px;
+		z-index: 6;
+	}
+	.dg .deskFind:focus-within {
+		border-color: #8ab409;
+	}
+	.dg .deskFind input,
+	.dg .deskFind input:focus {
+		background: transparent;
+		border: none;
+		min-height: 0;
+		outline: 0;
+		box-shadow: none;
+		font: inherit;
+		padding: 0 3px;
+		height: 39px;
+	}
+	.dg .deskFind input::placeholder {
+		color: #606575;
+		font-size: 12px;
+	}
+	.dg .deskFind kbd {
+		background: #fff;
+		padding: 2px 4px;
+		font:
+			11px GeistDu,
+			sans-serif;
+		color: #696e80;
+		flex: none;
+		border-radius: 4px;
+	}
+	.dg .deskResults {
+		position: absolute;
+		top: 48px;
+		inset-inline: 0;
+		display: grid;
+		background: white;
+		border-radius: 14px;
+		padding: 10px;
+		box-shadow: 0 8px 26px #191b3221;
+	}
+	.dg .deskResults a {
+		padding: 9px;
+		border-radius: 9px;
+	}
+	.dg .deskResults a:hover,
+	.dg .deskResults a[aria-current="true"] {
+		background: #edffbd;
+	}
+	.dg .deskBell {
+		position: relative;
+		justify-content: center;
+		width: 32px;
+		height: 40px;
+	}
+	.dg .deskBell svg {
+		width: 22px;
+		height: 22px;
+	}
+	.dg.admin .deskBell em {
+		position: absolute;
+		right: -5px;
+		top: 0;
+		border: 2px solid #fff;
+		font-size: 10px;
+	}
+	.dg .deskTop .deskCreate {
+		background: var(--acid);
+		color: #101112;
+		border-radius: 17px;
+		height: 47px;
+		gap: 9px;
+		padding: 0 21px;
+		font-size: 14px;
+		font-weight: 550;
+	}
+	.dg .deskCreate:hover {
+		background: #b4ef00;
+		box-shadow: 0 4px 14px #9bc90026;
+	}
+	.dg .deskMetrics,
+	.dg .deskGrid {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: clamp(10px, 1.08vw, 18px);
+	}
+	.dg .deskGrid {
+		grid-template-columns: minmax(0, 1.74fr) minmax(0, 1fr);
+		gap: var(--gap);
+	}
+	.dg .deskPanel {
+		background: white;
+		border: 1px solid var(--line);
+		border-radius: 18px;
+		box-shadow: 0 3px 10px #11132704;
+		padding: var(--pad);
+		overflow: hidden;
+	}
+	.dg .deskMetric {
+		position: relative;
+		align-items: flex-start;
+		gap: clamp(10px, 1.2vw, 22px);
+		padding: clamp(14px, 1.35vw, 22px);
+		min-height: clamp(104px, 13vh, 124px);
+	}
+	.dg .deskMetric > span {
+		display: grid;
+		place-items: center;
+		flex: none;
+		background: #f5f6f8;
+		width: clamp(35px, 3.15vw, 48px);
+		aspect-ratio: 1;
+		border-radius: 50%;
+	}
+	.dg .deskMetric > div {
+		position: relative;
+		z-index: 1;
+	}
+	.dg .deskMetric svg {
+		width: 24px;
+		height: 24px;
+	}
+	.dg .deskMetric strong {
+		display: block;
+		font-size: clamp(26px, 2vw, 32px);
+		font-weight: 560;
+		margin: 4px 0;
+	}
+	.dg .deskMetric small,
+	.dg .deskChats > small {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+	.dg .deskMetric small svg {
+		width: 16px;
+		height: 16px;
+		color: #619b00;
+	}
+	.dg .deskMetric svg.deskTrend {
+		position: absolute;
+		bottom: 0;
+		right: 0;
+		width: 38%;
+		height: 47%;
+	}
+	.dg .deskHome i,
+	.dg .deskRow small:before {
+		content: "";
+		width: 8px;
+		height: 8px;
+		flex: none;
+		display: inline-block;
+		border-radius: 50%;
+		background: #7ed800;
+	}
+	.dg .deskHome i.yellow {
+		background: #ffda00;
+	}
+	.dg .deskHome i.offline {
+		background: #afb3bc;
+	}
+	.dg .deskHead {
+		justify-content: space-between;
+		gap: 8px;
+	}
+	.dg .deskHead a {
+		gap: 6px;
+		white-space: nowrap;
+		font-size: 12px;
+	}
+	.dg .deskHead a:hover,
+	.dg .deskChats small a:hover {
+		text-decoration: underline;
+	}
+	.dg .deskHead a svg {
+		width: 16px;
+	}
+	.dg .deskGeo {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		min-height: clamp(260px, 35.5vh, 354px);
+		padding: calc(var(--pad) - 4px);
+	}
+	.dg .deskGeo .deskHead > div {
+		margin-right: auto;
+	}
+	.dg .deskHead select {
+		width: auto;
+		max-width: 120px;
+		min-height: 30px;
+		font: inherit;
+		padding: 4px 8px;
+	}
+	.dg .deskHome button {
+		font:
+			500 12px GeistDu,
+			sans-serif;
+		min-height: 0;
+		background: transparent;
+		color: inherit;
+		border: 0;
+		padding: 7px;
+	}
+	.dg .deskHome button:hover {
+		background: #eff1f4;
+	}
+	.dg .deskGeo dialog {
+		width: min(90vw, 1500px);
+		border: 0;
+		border-radius: 20px;
+		padding: 18px;
+		margin: auto;
+	}
+	.dg .deskGeo dialog::backdrop {
+		background: #10101880;
+	}
+	.dg .deskMap {
+		position: relative;
+		flex: 1;
+		display: grid;
+		place-items: center;
+		background: #f2f4f6;
+		overflow: hidden;
+		border-radius: 13px;
+		color: var(--sub);
+	}
+	.dg .deskGeo dialog .deskMap {
+		height: 75vh;
+		margin-top: 14px;
+	}
+	.dg .deskMap iframe {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		border: 0;
+	}
+	.dg .deskControls {
+		position: absolute;
+		right: 12px;
+		top: 10px;
+		display: grid;
+		gap: 1px;
+	}
+	.dg .deskControls button {
+		background: white;
+		padding: 5px;
+		border-radius: 7px;
+		box-shadow: 0 2px 6px #0002;
+	}
+	.dg .deskChats > small {
+		margin: 6px 0 14px;
+	}
+	.dg .deskChats > small a {
+		margin-left: auto;
+		color: #343744;
+	}
+	.dg .deskThread {
+		border-top: 1px solid #eff0f3;
+		gap: 14px;
+		padding: 10px 4px;
+	}
+	.dg .deskThread > div:nth-child(2) {
+		flex: 1;
+	}
+	.dg.admin .deskThread > em {
+		margin: 0;
+		width: 37px;
+		height: 37px;
+		background: #effbc9;
+		font-size: 13px;
+	}
+	.dg .deskThread small,
+	.dg .deskThread b,
+	.dg .deskTable :is(td, th) {
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		overflow: hidden;
+	}
+	.dg .deskThread b {
+		font-weight: 540;
+		display: block;
+		margin: 2px 0 4px;
+	}
+	.dg .deskThread > div:last-child {
+		align-self: flex-start;
+		display: grid;
+		gap: 4px;
+	}
+	.dg .deskThread:hover,
+	.dg .deskRow:hover {
+		background: #f7f9f3;
+	}
+	.dg .deskTabs {
+		gap: 8px;
+		margin: 11px 0 7px;
+	}
+	.dg .deskTabs button {
+		padding: 6px 14px;
+		background: #f5f6f8;
+		border-radius: 18px;
+		white-space: nowrap;
+	}
+	.dg .deskTabs button[aria-pressed="true"] {
+		background: #e9ffae;
+	}
+	.dg .deskColumns,
+	.dg .deskRow {
+		display: grid;
+		grid-template-columns: 0.94fr 1.24fr 1.12fr 20px 1.26fr 1.22fr 1fr 17px;
+		gap: 6px;
+		align-items: center;
+		padding: 0 4px;
+		min-height: clamp(30px, 3.7vh, 41px);
+	}
+	.dg .deskColumns {
+		font-size: 12px;
+		color: #565b68;
+	}
+	.dg .deskRow {
+		border-top: 1px solid #eff0f3;
+	}
+	.dg .deskRow svg {
+		width: 15px;
+	}
+	.dg .deskRow :is(td, th):nth-child(7),
+	.dg .deskColumns :is(td, th):nth-child(7) {
+		text-align: right;
+	}
+	.dg .deskRow small {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		color: #285600;
+		font-size: 11px;
+		padding: 2px 5px;
+		background: #f4ffe9;
+		border-radius: 10px;
+	}
+	.dg .deskRow small:before {
+		width: 6px;
+		height: 6px;
+		background: currentColor;
+	}
+	.dg .deskRow small[data-state="ASSIGNED"] {
+		color: #275bcc;
+		background: #eef4ff;
+	}
+	.dg .deskRow small:is([data-state="CANCELLED"], [data-state="FAILED"]) {
+		color: #983c35;
+		background: #fff0ec;
+	}
+	.dg .deskRow small[data-state="PENDING_ASSIGNMENT"] {
+		color: #805f00;
+		background: #fff8d3;
+	}
+	.dg .deskSummary > div {
+		gap: 14px;
+	}
+	.dg .deskSummary .deskHead {
+		justify-content: flex-start;
+		margin-bottom: 10px;
+	}
+	.dg .deskSummary .deskHead svg {
+		color: #97d900;
+		stroke-width: 3;
+	}
+	.dg .deskSummary > div:not(.deskHead) {
+		min-height: clamp(36px, 4.6vh, 50px);
+		border-bottom: 1px solid #eff0f3;
+	}
+	.dg .deskSummary > div:last-child {
+		border: 0;
+	}
+	.dg .deskSummary span {
+		margin-left: auto;
+		font-weight: 500;
+	}
+	.dg .deskEmpty {
+		text-align: center;
+		color: var(--sub);
+		padding: 30px 0;
+	}
+	.dg .deskSkeleton {
+		height: 90px;
+		background: #f3f5f7;
+		border-radius: 12px;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.dg .deskSkeleton {
+			animation: deskPulse 1s infinite alternate;
+		}
+		.dg .deskBell em,
+		.dg .deskMetric strong {
+			animation: deskPulse 0.2s;
+		}
+		@keyframes deskPulse {
+			from {
+				opacity: 0.4;
+			}
+			to {
+				opacity: 1;
+			}
+		}
+	}
+	@media (max-width: 1199px) {
+		.dg.admin:has(.deskRail) {
+			--pad: 13px;
+			--gap: 13px;
+		}
+		.dg .deskGrid {
+			grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+		}
+		.dg .deskTabs {
+			gap: 4px;
+		}
+		.dg .deskTabs button {
+			padding: 6px 8px;
+			font-size: 11px;
+		}
+		.dg .deskRow,
+		.dg .deskColumns {
+			font-size: 12px;
+			gap: 3px;
+			grid-template-columns: 1fr 1fr 1fr 13px 1fr 79px 65px 14px;
+		}
+		.dg .deskMetric {
+			padding: 12px 8px;
+			gap: 6px;
+		}
+		.dg .deskMetric small {
+			font-size: 11px;
+		}
+		.dg .deskThread {
+			gap: 7px;
+		}
+		.dg .deskHead a {
+			font-size: 11px;
+		}
+	}
+}
+
+@media (min-width: 1000px) {
+	.dg .deskTable {
+		width: 100%;
+		table-layout: fixed;
+		border-collapse: collapse;
+	}
+	.dg .deskTable th {
+		font-weight: 450;
+		text-align: left;
+	}
+	.dg .deskRow {
+		position: relative;
+	}
+	.dg .deskRow a:after {
+		content: "";
+		position: absolute;
+		inset: 0;
+	}
+	.dg .deskRow:focus-within {
+		outline: 2px solid #668bfa;
+	}
+	.dg .deskRow td,
+	.dg .deskColumns th {
+		padding: 0;
+	}
+	.dg .deskRow td small {
+		vertical-align: middle;
+	}
+}
+@media (min-width: 1000px) {
+	.dg.admin .deskRail nav a {
+		white-space: nowrap;
+		gap: clamp(7px, 0.75vw, 13px);
+		padding-inline: clamp(7px, 0.8vw, 13px);
+		letter-spacing: -0.022em;
+	}
+	.dg.admin .deskRail nav a svg {
+		width: 18px;
+	}
+	.dg.admin .deskRail nav a em {
+		width: auto;
+		min-width: 17px;
+		padding: 0 4px;
+		max-width: 36px;
+	}
+	.dg.admin .deskRail .deskCompany {
+		padding-inline: 10px;
+		gap: 9px;
+	}
+	.dg .deskMetric > span > svg {
+		width: 23px;
+		height: 23px;
+	}
+	.dg .deskRow td > small {
+		color: #326000;
+	}
+	.dg .deskRow td > small:before {
+		background: #74c400;
+	}
+	.dg .deskRow td > small:not([data-state="DELIVERED"]):before {
+		background: currentColor;
+	}
+	.dg .deskSummary > div:not(.deskHead) {
+		font-weight: 400;
+	}
+	.dg .deskHome .deskPanel > .deskHead h2 {
+		font-weight: 550;
+	}
+	.dg.admin .deskMetric > div strong {
+		font-weight: 560;
+	}
+	.dg .deskTable tr {
+		width: 100%;
+	}
+	.dg .deskTable tbody,
+	.dg .deskTable thead {
+		display: block;
+	}
+	.dg .deskTable {
+		display: block;
+	}
+	.dg .deskTable .deskEmpty {
+		display: block;
+	}
+	.dg .deskChats .deskThread:nth-of-type(4) {
+		display: none;
+	}
+	.dg .deskRow td:nth-child(6) {
+		overflow: visible;
+	}
+	.dg .deskSummary > div span {
+		font-weight: 500;
+	}
+	.dg .deskGrid {
+		grid-template-rows: auto auto;
+	}
+	@media (max-width: 1199px) {
+		.dg.admin .deskRail nav a {
+			font-size: 12.5px;
+			padding-inline: 6px;
+			gap: 7px;
+		}
+		.dg.admin .deskRail nav a svg {
+			width: 16px;
+		}
+		.dg.admin .deskRail {
+			padding-inline: 11px;
+		}
+		.dg .deskRow td > small {
+			font-size: 10px;
+		}
+	}
+	@media (min-height: 880px) {
+		.dg .deskChats .deskThread:nth-of-type(4) {
+			display: flex;
+		}
+	}
+}
+
+@media (min-width: 1000px) {
+	.dg.admin .deskFind {
+		width: clamp(310px, 24vw, 420px);
+	}
+	.dg.admin .deskRail nav a:has(em) {
+		gap: 6px;
+	}
+	.dg .deskRail nav a em {
+		font-size: 10px;
+	}
+	.dg .deskMetric small {
+		white-space: nowrap;
+	}
+	.dg .deskRow td > small {
+		max-width: 100%;
+		white-space: nowrap;
+	}
+	.dg .deskRow td:nth-child(6) {
+		overflow: hidden;
+	}
+	.dg.admin .deskMetric > span > svg {
+		width: 22px;
+		height: 22px;
+	}
+	.dg .deskGrid .deskHead h2 {
+		font-weight: 550;
+	}
+	.dg .deskSummary .deskHead > svg {
+		stroke-width: 2.6;
+	}
+	.dg.admin:has(.deskRail) > .mobtop {
+		font-size: 14px;
+	}
+	.dg.admin:has(.deskRail) > section:not(:has(.deskHome)) :is(h1, h2, h3) {
+		font-weight: 560;
+		letter-spacing: -0.03em;
+	}
+	.dg.admin:has(.deskRail) > section:not(:has(.deskHome)) h1 {
+		font-size: 28px;
+	}
+	.dg.admin:has(.deskRail) > section:not(:has(.deskHome)) :is(button, .btn) {
+		font-size: 14px;
+		font-weight: 500;
+	}
+}
+@media (min-width: 1000px) and (max-width: 1199px) {
+	.dg.admin .deskMetric {
+		padding-inline: 8px;
+		gap: 7px;
+	}
+	.dg.admin .deskMetric > span {
+		width: 29px;
+	}
+	.dg.admin .deskMetric > span > svg {
+		width: 17px;
+		height: 17px;
+	}
+	.dg.admin .deskMetric small {
+		font-size: 11px;
+		letter-spacing: -0.035em;
+		gap: 4px;
+	}
+	.dg.admin .deskRail .deskCompany {
+		gap: 6px;
+		padding-inline: 7px;
+	}
+	.dg .deskCompany small {
+		font-size: 10px;
+	}
+}
