@@ -100,7 +100,7 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
           { key: "Referrer-Policy", value: "no-referrer" },
-          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://vyphhcekfzdfbvktdkko.supabase.co; font-src 'self'; connect-src 'self' wss://vyphhcekfzdfbvktdkko.supabase.co https://vyphhcekfzdfbvktdkko.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" },
+          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://vyphhcekfzdfbvktdkko.supabase.co; font-src 'self'; connect-src 'self' wss://vyphhcekfzdfbvktdkko.supabase.co https://vyphhcekfzdfbvktdkko.supabase.co; frame-src 'self' https://www.google.com/maps/embed/; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" },
         ],
       },
     ];

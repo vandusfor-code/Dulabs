@@ -1,7 +1,8 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import {createClient} from "@supabase/supabase-js";
-import {Route,LockKeyhole,ArrowRight,ScanLine} from "lucide-react";
+import Image from "next/image";
+import {LockKeyhole,ArrowRight,ScanLine} from "lucide-react";
 
 const enc=new TextEncoder();
 async function hash(value:Uint8Array<ArrayBuffer>){
@@ -57,7 +58,7 @@ export default function DuGo(){
   }catch{close.current();activate(false);set({...blank,status:"Pase no válido"})}
  }
  return <main className="min-h-screen bg-[#f6f7f5] text-[#141715] px-5 pb-12">
- <header className="mx-auto flex max-w-5xl items-center gap-2 py-7 border-b border-black/10"><Route size={25}/><strong className="text-xl tracking-tight">DuGo</strong><span className="text-sm text-gray-600">by DuLabs</span><span className="ml-auto text-xs font-medium border border-black/15 rounded-full px-3 py-1"><a className="underline" href="/dugo/portal">Portal DuGo</a></span></header>
+ <header className="mx-auto flex max-w-5xl items-center gap-2 py-7 border-b border-black/10"><Image unoptimized src="/dugo/portal/branding/dugo-light.svg" width={138} height={30} alt="DuGo"/><span className="ml-auto text-xs font-medium border border-black/15 rounded-full px-3 py-1"><a className="underline" href="/dugo/portal">Portal DuGo</a></span></header>
  <div className="mx-auto max-w-5xl grid items-center gap-10 pt-12 md:grid-cols-2 md:pt-24">
  <section><div className="text-sm flex gap-2 items-center mb-6"><ScanLine size={19}/> WhatsApp · Dispositivos vinculados</div>
  <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.08]">Conecta tu WhatsApp con DuGo</h1>
@@ -67,7 +68,7 @@ export default function DuGo(){
  <div role="status" className="flex items-center gap-3 font-semibold mb-5"><LockKeyhole size={18}/>{data.status}</div>
  {!active?<form onSubmit={e=>{e.preventDefault();const input=e.currentTarget.elements.namedItem("pass") as HTMLInputElement;const value=input.value;input.value="";void enter(value)}}>
  <label className="text-sm">Pase de propietario<input className="mt-2 w-full rounded-xl border border-gray-300 p-3" autoComplete="off" required type="password" name="pass" placeholder="Pega tu pase privado"/></label>
- <button type="submit" className="w-full my-5 bg-black text-white p-3 rounded-xl flex justify-center gap-2">Mostrar QR <ArrowRight size={20}/></button>
+ <button type="submit" className="w-full my-5 bg-[#c1f600] text-black p-3 rounded-xl flex justify-center gap-2">Mostrar QR <ArrowRight size={20}/></button>
  <p className="text-sm text-gray-600 leading-6">En el equipo de DuGo, ejecuta <b>Abrir-DuGo.cmd</b> y pega el pase con Ctrl + V. No lo compartas.</p></form>:<>
  {data.qr?<><img className="w-full max-w-[370px] mx-auto" src={data.qr} alt="Código QR de vinculación de WhatsApp"/><p className="text-sm text-center">El código se actualiza automáticamente.</p></>:data.status==="Conectado"?<p>Desde otro número envía <b>DuGo prueba</b>. Mensajes de prueba detectados en esta ejecución: {data.received}.</p>:<button className="w-full py-3 bg-black text-white rounded-xl" onClick={()=>start.current()}>Volver a solicitar QR</button>}
  <button className="mt-6 text-sm underline" onClick={()=>{close.current();activate(false);set(blank)}}>Cerrar panel</button></>}

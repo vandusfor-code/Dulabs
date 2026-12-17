@@ -1,0 +1,1 @@
+export const metadata={title:"DuGo · Vincular WhatsApp",icons:{icon:"/dugo/portal/branding/icon-32.png",apple:"/dugo/portal/branding/icon-180.png"}};export default function Layout({children}:{children:React.ReactNode}){return children}
