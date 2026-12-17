@@ -1279,22 +1279,29 @@ body:has(.dg) {
 }
 @media (min-width: 900px) {
 	.dg section.duAccess {
+		position: relative;
+		isolation: isolate;
 		display: grid;
 		grid-template-columns: 1.1fr 1fr;
-		max-width: 1440px;
+		padding-inline: max(0px, (100% - 1440px) / 2);
+		max-width: none;
 	}
 	.dg .duEntry {
 		justify-self: center;
 		padding: 52px 34px;
 	}
 	.dg .duBanner {
+		position: static;
+		mask-image: none;
 		height: 100%;
 		background: radial-gradient(ellipse at center, #1a1d14, transparent 65%);
-		mask-image: linear-gradient(90deg, black 74%, transparent);
 	}
 	.dg .duBanner svg {
-		height: 30%;
-		bottom: 12%;
+		pointer-events: none;
+		z-index: -1;
+		left: 0;
+		height: clamp(120px, 24svh, 320px);
+		bottom: 0;
 	}
 	.dg .duBanner img.duBrand {
 		width: min(33vw, 460px);
@@ -1303,4 +1310,8 @@ body:has(.dg) {
 		font-size: 12px;
 		letter-spacing: 3px;
 	}
+}
+.dg .duEntry > p[role="alert"] {
+	background: #291d1c;
+	color: #ffd5ca;
 }
