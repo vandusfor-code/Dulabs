@@ -52,3 +52,24 @@
 	border-radius: 12px;
 	font-weight: 700;
 }
+.dg .dugoQuick {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+	margin: 14px 0;
+}
+.dg .dugoQuick small {
+	width: 100%;
+}
+.dg .dugoQuick button {
+	padding: 9px 13px;
+	border: 1px solid #b5d763;
+	border-radius: 20px;
+	background: #edffc4;
+	color: #233100;
+	font-weight: 600;
+	min-height: 42px;
+}
+.dg .dugoQuick button:disabled {
+	opacity: 0.55;
+}

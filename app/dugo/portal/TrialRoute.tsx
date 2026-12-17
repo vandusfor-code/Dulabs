@@ -69,15 +69,20 @@ export function TrialRoute({ company }: { company: Company }) {
 	}, [id, company.role]);
 	if (!r) return null;
 	const expired = r.step === 0 && Date.parse(r.expires) < Date.now();
-	const advance = async () => {
+	const advance = async (repeat = false) => {
 		if (!db || busy) return;
 		lock(true);
 		say("");
 		try {
-			const res = await db.rpc("dugo_route_test", {
-				company: id,
-				expected: r.step,
-			});
+			const res = repeat
+				? await db.rpc("dugo_repeat_trial", {
+						company: id,
+						previous_ref: r.ref,
+					})
+				: await db.rpc("dugo_route_test", {
+						company: id,
+						expected: r.step,
+					});
 			if (res.error)
 				say(
 					"El paso no se registró. Comprueba la conexión de WhatsApp y el estado actual.",
@@ -88,7 +93,7 @@ export function TrialRoute({ company }: { company: Company }) {
 		}
 	};
 	return (
-		<details className="trialRoute" open={r.step >= 0 && r.step < 5}>
+		<details className="trialRoute" open>
 			<summary>
 				<strong>Prueba · {r.ref}</strong>　Llaves · La Castellana → Centro　
 				<span>{expired ? "Vencido" : states[r.step] || "Rechazado"}</span>
@@ -109,12 +114,25 @@ export function TrialRoute({ company }: { company: Company }) {
 					</p>
 					{r.step === 0 && !expired && (
 						<p>
-							Desde ese WhatsApp responde <strong>APROBAR {r.ref}</strong> o{" "}
-							<strong>RECHAZAR {r.ref}</strong>.
+							En WhatsApp, toca <strong>Aprobar</strong> o{" "}
+							<strong>Rechazar</strong> en el teléfono del aprobador.
 						</p>
 					)}
+					{r.can && (expired || r.step === 5 || r.step === -1) && (
+						<button
+							type="button"
+							disabled={busy}
+							onClick={() => void advance(true)}
+						>
+							Enviar nueva prueba por WhatsApp
+						</button>
+					)}
 					{r.can && actions[r.step] && (
-						<button type="button" disabled={busy} onClick={advance}>
+						<button
+							type="button"
+							disabled={busy}
+							onClick={() => void advance()}
+						>
 							{busy ? "Guardando…" : actions[r.step]}
 						</button>
 					)}

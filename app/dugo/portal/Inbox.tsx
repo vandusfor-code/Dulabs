@@ -411,10 +411,11 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 			void client.removeChannel(room);
 		};
 	}, [tid, id]);
-	async function reply() {
-		if (!db || !id || busy || !text.trim()) return;
+	async function reply(content = text) {
+		if (!db || !id || busy || !content.trim()) return;
 		lock(true);
-		nonce.current ||= crypto.randomUUID();
+		if (content !== text) nonce.current = crypto.randomUUID();
+		else nonce.current ||= crypto.randomUUID();
 		try {
 			say("");
 			void checkServer();
@@ -428,7 +429,7 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 			const r = await db.rpc("dugo_reply", {
 				company: tid,
 				chat: id,
-				content: text,
+				content,
 				nonce: nonce.current,
 			});
 			if (r.error) {
@@ -646,12 +647,37 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 										} as Record<string, string>
 									)[m.status] || m.status}
 								</small>
-								<div>{m.body}</div>
+								<div>
+									{m.status === "trial"
+										? m.body.startsWith("APROBAR")
+											? "Pago de prueba aprobado"
+											: "Pago de prueba rechazado"
+										: m.body}
+								</div>
 								{m.message_attachments && (
 									<AttachmentView file={m.message_attachments} />
 								)}
 							</div>
 						))}
+						{current.human && (
+							<div className="dugoQuick">
+								<small>Enviar opciones por WhatsApp</small>
+								{[
+									["Menú de servicios", "¿Qué necesitas hacer?"],
+									["Confirmar datos", "¿Confirmas estos datos?"],
+									["Corregir datos", "¿Qué quieres corregir?"],
+								].map(([label, msg]) => (
+									<button
+										type="button"
+										key={label}
+										disabled={busy || Boolean(text)}
+										onClick={() => void reply(msg)}
+									>
+										{label}
+									</button>
+								))}
+							</div>
+						)}
 						<form
 							onSubmit={(e) => {
 								e.preventDefault();
