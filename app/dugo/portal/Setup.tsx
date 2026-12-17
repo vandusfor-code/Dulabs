@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { quote } from "../../../../../packages/core/src/index";
+import { quote } from "./engine";
 import { type Company, type Config, db, fail, go } from "./client";
 export const steps = [
 	"Cuenta",
