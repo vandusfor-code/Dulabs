@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { quote } from "./engine";
+import { quote } from "../../../../../packages/core/src/index";
 import { type Company, type Config, db, fail, go } from "./client";
 export const steps = [
 	"Cuenta",
@@ -311,10 +311,7 @@ export function Setup({
 						</button>
 					))}
 				{step === 6 && (
-					<p>
-						La configuración se guarda. El agente sigue apagado hasta completar
-						la integración y autorizar su uso.
-					</p>
+					<p>Consulta en Conversaciones si la IA está activa para cada chat.</p>
 				)}
 				{step === 7 && (
 					<>

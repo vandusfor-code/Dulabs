@@ -1,3 +1,4 @@
+import { digits, label } from "./Contact";
 import {
 	Bell,
 	Bike,
@@ -161,6 +162,7 @@ export function Dashboard({
 			{
 				id: string;
 				jid: string;
+				phone?: string | null;
 				updated_at: string;
 				messages: { body: string; source: string }[];
 			}[]
@@ -173,7 +175,7 @@ export function Dashboard({
 		const read = async () => {
 			const r = await client
 				.from("conversations")
-				.select("id,jid,updated_at,messages(body,source)")
+				.select("id,jid,phone,updated_at,messages(body,source)")
 				.eq("tenant_id", id)
 				.order("updated_at", { ascending: false })
 				.order("created_at", { referencedTable: "messages", ascending: false })
@@ -296,9 +298,9 @@ export function Dashboard({
 								key={c.id}
 								href={`${app}/conversations/${c.id}`}
 							>
-								<Avatar name={c.jid.slice(0, 2)} />
+								<Avatar name={digits(c).slice(-2) || "?"} />
 								<span>
-									{c.jid.split("@")[0]}
+									{label(c)}
 									<small>{c.messages[0]?.body.slice(0, 48)}</small>
 								</span>
 							</a>

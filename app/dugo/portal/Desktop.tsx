@@ -1,3 +1,4 @@
+import { digits, label } from "./Contact";
 import {
 	ArrowDownRight,
 	ArrowRight,
@@ -65,6 +66,7 @@ const admin = (c: Company) => ["ADMIN", "OWNER"].includes(c.role);
 type Thread = {
 	id: string;
 	jid: string;
+	phone?: string | null;
 	updated_at: string;
 	messages: { body: string; source: string; created_at: string }[];
 };
@@ -134,7 +136,7 @@ function Feed({
 			const [chats, wa] = await Promise.all([
 				api
 					.from("conversations")
-					.select("id,jid,updated_at,messages(body,source,created_at)")
+					.select("id,jid,phone,updated_at,messages(body,source,created_at)")
 					.eq("tenant_id", tid)
 					.order("updated_at", { ascending: false })
 					.order("created_at", {
@@ -867,14 +869,14 @@ export function DesktopHome({
 						<p className="deskEmpty">Sin conversaciones recientes</p>
 					) : (
 						ctx.threads.slice(0, 4).map((c) => {
-							const phone = c.jid.split("@")[0],
+							const phone = digits(c),
 								last = c.messages[0];
 							const contact =
-								(c.jid.endsWith("@s.whatsapp.net") &&
+								(phone &&
 									jobs.find(
 										(j) => j.customers?.phone.replace(/\D/g, "") === phone,
 									)?.customers?.name) ||
-								phone;
+								label(c);
 							return (
 								<a
 									key={c.id}

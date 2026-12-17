@@ -1,3 +1,4 @@
+import { digits, label } from "./Contact";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
@@ -287,6 +288,7 @@ function AttachmentView({ file }: { file: Attachment }) {
 type Chat = {
 	id: string;
 	jid: string;
+	phone?: string | null;
 	updated_at: string;
 	human: boolean;
 	messages: { body: string; source: string; created_at: string }[];
@@ -308,6 +310,8 @@ const messageSchema = z.object({
 });
 type Message = z.infer<typeof messageSchema>;
 export function Inbox({ company, path }: { company: Company; path: string }) {
+	const [auto, enable] = useState(false);
+	const refresh = useRef<() => void>(() => {});
 	const [kind, filter] = useState("all");
 	const [chats, list] = useState<Chat[]>([]),
 		[messages, set] = useState<Message[]>([]),
@@ -327,7 +331,9 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 		const read = async () => {
 			const res = await client
 				.from("conversations")
-				.select("id,jid,updated_at,human,messages(body,source,created_at)")
+				.select(
+					"id,jid,phone,updated_at,human,messages(body,source,created_at)",
+				)
 				.order("created_at", { referencedTable: "messages", ascending: false })
 				.limit(1, { referencedTable: "messages" })
 				.eq("tenant_id", tid)
@@ -370,6 +376,17 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 				set(parsed.data.reverse());
 			}
 		};
+		refresh.current = read;
+		set([]);
+		say("");
+		edit("");
+		nonce.current = "";
+		void checkServer();
+		const mode = async () => {
+			const r = await client.rpc("dugo_auto_ready", { company: tid });
+			if (live) enable(r.data === true);
+		};
+		void mode();
 		void read();
 		const room = client
 			.channel(`inbox-${tid}`)
@@ -384,7 +401,10 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 				read,
 			)
 			.subscribe();
-		const timer = setInterval(read, 25000);
+		const timer = setInterval(() => {
+			void mode();
+			void read();
+		}, 12000);
 		return () => {
 			live = false;
 			clearInterval(timer);
@@ -396,6 +416,15 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 		lock(true);
 		nonce.current ||= crypto.randomUUID();
 		try {
+			say("");
+			void checkServer();
+			if (!current?.human) {
+				const take = await db.rpc("dugo_take_chat", { company: tid, chat: id });
+				if (take.error) {
+					say("No se pudo tomar el chat");
+					return;
+				}
+			}
 			const r = await db.rpc("dugo_reply", {
 				company: tid,
 				chat: id,
@@ -406,7 +435,8 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 				say(r.error.message);
 				return;
 			}
-			say("En cola. Verifica el estado en el historial.");
+			refresh.current();
+			setTimeout(() => refresh.current(), 1200);
 			edit("");
 			nonce.current = "";
 		} finally {
@@ -418,9 +448,7 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 	const [context, setContext] = useState<
 		{ id: string; code: number; state: string }[]
 	>([]);
-	const phone = current?.jid.endsWith("@s.whatsapp.net")
-		? current.jid.split("@")[0]
-		: "";
+	const phone = digits(current);
 	useEffect(() => {
 		let valid = true;
 		if (db && phone)
@@ -457,13 +485,13 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 					>
 						<option value="all">Todos los contactos</option>
 						<option value="s.whatsapp.net">Teléfono</option>
-						<option value="lid">Identificador LID</option>
+						<option value="lid">Sin teléfono confirmado</option>
 					</select>
 					{chats
 						.filter(
 							(c) =>
-								c.jid.includes(query.trim()) &&
-								(kind === "all" || c.jid.endsWith(`@${kind}`)),
+								label(c).includes(query.trim().replace(/\s/g, "")) &&
+								(kind === "all" || Boolean(digits(c)) === (kind !== "lid")),
 						)
 						.map((c) => (
 							<a
@@ -472,9 +500,9 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 								aria-current={c.id === id ? "page" : undefined}
 								href={`${base}/app/conversations/${c.id}`}
 							>
-								<Avatar name={c.jid.slice(0, 2)} />
+								<Avatar name={digits(c).slice(-2) || "?"} />
 								<span>
-									<b>{c.jid.split("@")[0]}</b>
+									<b>{label(c)}</b>
 									{remote &&
 										c.messages[0]?.source === "customer" &&
 										![...receipts, ...seen].includes(
@@ -513,7 +541,7 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 				{current && (
 					<article className="box">
 						<a href={`${base}/app/conversations`}>← Conversaciones</a>
-						<h2>{current.jid.split("@")[0]}</h2>
+						<h2>{label(current)}</h2>
 						{phone && context.length > 0 && (
 							<details className="conversationInfo">
 								<summary>
@@ -528,9 +556,37 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 						)}
 						<small>
 							{current.human
-								? "Atención humana · IA apagada"
-								: "Sin operador asignado"}
+								? "Atención humana"
+								: auto
+									? "IA activa · Mensajes nuevos"
+									: "IA no disponible"}
 						</small>
+						{current.human && auto && (
+							<button
+								type="button"
+								disabled={busy}
+								onClick={async () => {
+									if (!db) return;
+									lock(true);
+									try {
+										const r = await db.rpc("dugo_resume", {
+											company: tid,
+											chat: id,
+										});
+										say(
+											r.error
+												? "No se pudo reactivar la IA. Comprueba la conexión y los envíos pendientes."
+												: "",
+										);
+										refresh.current();
+									} finally {
+										lock(false);
+									}
+								}}
+							>
+								Devolver a IA
+							</button>
+						)}
 						{!current.human && remote && (
 							<button
 								type="button"
@@ -575,8 +631,8 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 									·{" "}
 									{(
 										{
-											queued: "En cola",
-											sending: "En proceso",
+											queued: "Enviando…",
+											sending: "Enviando…",
 											sent: "Enviado",
 											failed: "Falló",
 											received: "Recibido",
@@ -614,8 +670,8 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 									}}
 								/>
 							</label>
-							<button type="submit" disabled={busy || !current.human}>
-								Enviar mensaje
+							<button type="submit" disabled={busy}>
+								{current.human ? "Enviar mensaje" : "Tomar el chat y enviar"}
 							</button>
 						</form>
 					</article>
