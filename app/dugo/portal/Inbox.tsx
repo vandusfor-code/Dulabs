@@ -5,6 +5,13 @@ import { base, type Company, db } from "./client";
 import { Avatar, ask, Empty } from "./Kit";
 import { remote, saveReceipts, useReceipts } from "./Receipts";
 
+async function checkServer() {
+	try {
+		return (await fetch(base + "/whatsapp/status", { cache: "no-store" })).ok;
+	} catch {
+		return false;
+	}
+}
 const decode = (s: string) => Uint8Array.from(atob(s), (v) => v.charCodeAt(0));
 export function LinkPhone({ company }: { company: Company }) {
 	const [state, status] = useState("Consultando…"),
@@ -17,6 +24,7 @@ export function LinkPhone({ company }: { company: Company }) {
 		const client = db;
 		if (!client) return;
 		let live = true;
+		void checkServer();
 		let seq = 0;
 		let expiry: ReturnType<typeof setTimeout> | undefined;
 		const refresh = async () => {
@@ -44,6 +52,7 @@ export function LinkPhone({ company }: { company: Company }) {
 			);
 			const expired =
 				!data.lease_until || !(Date.parse(data.lease_until) > Date.now());
+			if (!data.command && data.state === "QR_REQUIRED") say("");
 			status(
 				data.command
 					? "Solicitud en espera"
@@ -60,7 +69,7 @@ export function LinkPhone({ company }: { company: Company }) {
 									QR_REQUIRED: "Escanea el QR",
 									RECONNECTING: "Reconectando",
 									ERROR:
-										"No se pudo iniciar WhatsApp. Comprueba la conexión del equipo y solicita otro QR.",
+										"No se pudo iniciar WhatsApp. Revisa la conexión del servidor y solicita otro QR.",
 								} as Record<string, string>
 							)[data.state] || "Revisar conexión",
 			);
@@ -134,6 +143,10 @@ export function LinkPhone({ company }: { company: Company }) {
 		)
 			return;
 		lock(true);
+		void checkServer().then((ok) => {
+			if (!ok)
+				say("El servidor está iniciando. La solicitud puede tardar un minuto.");
+		});
 		show("");
 		say("");
 		try {
@@ -202,9 +215,10 @@ export function LinkPhone({ company }: { company: Company }) {
 					</button>
 				</div>
 				<small>
-					Baileys es una integración no oficial. Usa un número de pruebas y
-					mantén encendido el equipo del servicio. La cuenta puede sufrir
-					restricciones.
+					La sesión se guarda cifrada en la nube. Puedes apagar tu PC. El
+					servidor gratuito puede entrar en reposo y demorar la recepción de
+					mensajes. Baileys es una integración no oficial. Usa un número de
+					prueba por el riesgo de restricciones.
 				</small>
 			</article>
 		</section>
