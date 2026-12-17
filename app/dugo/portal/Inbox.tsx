@@ -635,6 +635,7 @@ export function Inbox({ company, path }: { company: Company; path: string }) {
 											sending: "Enviando…",
 											sent: "Enviado",
 											failed: "Falló",
+											trial: "Respuesta de prueba",
 											received: "Recibido",
 											downloading: "Descargando archivo",
 											unavailable:

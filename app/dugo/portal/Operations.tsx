@@ -1,3 +1,5 @@
+import { TrialRoute } from "./TrialRoute";
+import "./trial.css";
 import { DesktopHome, useOffice } from "./Desktop";
 import { GoogleRoute } from "./GoogleRoute";
 import { Avatar, ask, Loading, Wizard } from "./Kit";
@@ -931,19 +933,24 @@ export function Operations({
 					)}
 				</>
 			);
-		return office ? (
-			<DesktopHome
-				stats={stats}
-				name={name}
-				company={company}
-				city={
-					settings.city
-						? [settings.city, settings.country].filter(Boolean).join(", ")
-						: ""
-				}
-			/>
-		) : (
-			<Dashboard stats={stats} name={name} company={company} live={live} />
+		return (
+			<>
+				<TrialRoute key={company.tenant_id} company={company} />
+				{office ? (
+					<DesktopHome
+						stats={stats}
+						name={name}
+						company={company}
+						city={
+							settings.city
+								? [settings.city, settings.country].filter(Boolean).join(", ")
+								: ""
+						}
+					/>
+				) : (
+					<Dashboard stats={stats} name={name} company={company} live={live} />
+				)}
+			</>
 		);
 	}
 	return (
